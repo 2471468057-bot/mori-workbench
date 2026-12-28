@@ -1,0 +1,62 @@
+/* ============================================================
+   内置 ComfyUI 页面（comfy-page.ts）
+   ------------------------------------------------------------
+   布局（按用户要求）：
+     · 打开 ComfyUI：主区（右边窗口）直接显示 ComfyUI 本来的工作区
+       （节点图），iframe 铺满主区。
+     · ComfyUI 自己的工具栏已在 iframe 内隐藏，镜像到 MORI 左侧栏；
+       点左侧图标 → 对应面板（媒体资产等）在 ComfyUI 页面最左边
+       （即左边窗口区域）出现，节点图在它右边继续显示。
+     · 关闭面板：回到只有节点图的状态，左侧仍是图标。
+   ============================================================ */
+
+.mori-cui-page {
+  position: absolute;
+  inset: 0;
+  z-index: 500;
+  background: #202020;
+  border-radius: var(--mori-panel-radius, 26px);
+  overflow: hidden;
+  /*
+   * 进出动画由 comfy-page.ts 用 Web Animations 播放（整屏从右推入 / 推出），
+   * 与内置图片编辑器（PhotoCraft）完全一致。这里不要写 animation。
+   */
+}
+
+.mori-cui-page[hidden] {
+  display: none !important;
+}
+
+.mori-cui-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  background: #202020;
+}
+
+/* ComfyUI 打开时主区显示 ComfyUI，画布/首页让位 */
+body.is-comfy-open #mori-canvas-mount,
+body.is-comfy-open #mori-home,
+body.is-comfy-open .mori-projects-page {
+  display: none !important;
+}
+
+/* 定死互斥：非 ComfyUI 状态下，ComfyUI 页面与 iframe 绝不透出（防退场动画/状态残留错乱） */
+body:not(.is-comfy-open) .mori-cui-page,
+body:not(.is-comfy-open) #mori-cui-frame {
+  display: none !important;
+  visibility: hidden !important;
+}
+
+/*
+ * 左侧子页面打开时：主区（含唯一的 ComfyUI iframe）左扩到窗口边缘，
+ * 覆盖左窗 + 右窗；iframe 内把媒体资产面板固定在左 18%，
+ * 节点图仍在右侧，全程零重载、零加载动画。
+ * #mori-main 有 overflow:hidden，所以必须扩主区而不是扩内部 page。
+ */
+body.is-comfy-open.left-subpage-open #mori-window.sidebar-open #mori-main {
+  left: var(--mori-gap);
+}

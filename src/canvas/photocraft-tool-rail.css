@@ -1,0 +1,27 @@
+/*
+ * PhotoCraft 侧栏状态规则（外观完全复用 shell.css 的 ComfyUI 侧栏样式）
+ */
+
+/* PhotoCraft 打开时侧栏常驻显示，与 ComfyUI 侧栏同款（含出现/消失动画） */
+body.photocraft-tool-rail-open .mori-photocraft-sidebar-mirror {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate(-50%, -50%);
+  transition: opacity .22s ease .12s, transform .22s cubic-bezier(.22,1,.36,1) .12s, visibility 0s;
+}
+
+body.photocraft-tool-rail-open #mori-sidebar > .mori-sidebar-foot {
+  display: none !important;
+}
+
+body.photocraft-tool-rail-open #mori-sidebar:has(.mori-photocraft-sidebar-mirror) > :not(.mori-photocraft-sidebar-mirror):not(.mori-left-subpage) {
+  display: none !important;
+}
+
+/* 选中工具高亮（与 PhotoCraft 自身选中态一致） */
+.mori-comfy-mirror-btn.is-active {
+  background: rgba(59, 130, 246, 0.22);
+  color: #fff;
+  border-color: #3b82f6;
+}

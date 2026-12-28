@@ -1,0 +1,668 @@
+
+/* ============================================================
+   API 设置
+   · 左侧那个设置导航窗口 -> 变成厂商列表
+   · 右侧主区 -> 按分类列模型
+   ============================================================ */
+/*
+ * 不受 pane 的 720px 限宽约束；高度交给内容自然撑开，
+ * 由外层 .mori-set-page-content 统一滚动（不能写 height:100%，否则长列表滚不动）。
+ */
+.mori-api-pane { max-width: none; }
+.mori-api { min-width: 0; }
+
+/* ============================================================
+   左侧导航：厂商模式（纯图标）
+   ============================================================
+   API 子页的左窗口和普通侧栏一样窄（7%），厂商列表同样用
+   48×48 图标方块展示 —— 和侧栏其它图标按钮完全同款：
+   幽灵底 + hover 高亮 + 选中态 + 右下角就绪小圆点。
+   ============================================================ */
+/* 分类按钮在厂商模式下一律收起（DOM 保留，切回来立刻恢复） */
+body.mori-api-nav-mode .mori-set-page-nav-item { display: none; }
+/* 设置页（含 API 配置）：隐藏应用入口与「设置」按钮（已经在设置里了） */
+body[data-surface="settings"] #mori-sidebar-photocraft,
+body[data-surface="settings"] #mori-sidebar-comfyui,body[data-surface="settings"] #mori-sidebar-back {
+body[data-surface="settings"] #mori-sidebar-browser,
+  display: none !important;
+}
+/* API 配置页只保留侧栏一个「返回上一层」按钮，隐藏页内重复的返回 */
+body.mori-api-nav-mode .mori-set-back-btn,
+body.mori-api-nav-mode .mori-set-page-close {
+  display: none !important;
+}
+/* 设置页侧栏：返回 / 菜单在上，「回到主页」固定到最下面 */
+body[data-surface="settings"] #mori-sidebar > .mori-sidebar-foot {
+  flex: 1 1 auto;
+  margin: 0;
+  justify-content: flex-start;
+}
+body[data-surface="settings"] #mori-sidebar > .mori-sidebar-foot > #mori-sidebar-home {
+  order: 99;
+  margin-top: auto;
+}
+
+.mori-api-nav-vendors {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+.mori-api-nav-vendors[hidden] { display: none; }
+.mori-api-nav-title { display: none; } /* 窄栏不显示「厂商」文字标题 */
+
+.mori-api-nav-vendor {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: transparent;
+  color: rgba(230, 235, 248, 0.5);
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.mori-api-nav-vendor:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: rgba(240, 245, 255, 0.92);
+}
+.mori-api-nav-vendor.is-active {
+  background: rgba(138, 175, 255, 0.2);
+  border-color: rgba(160, 195, 255, 0.26);
+  color: #dce9ff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+.mori-api-nav-vendor-icon {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+}
+.mori-api-nav-vendor-icon svg { width: 23px; height: 23px; }
+/*
+ * 官方 logo 图片：统一 24×24 居中。
+ * llama.cpp 官方 logo 是黑色剪影，在深色侧栏里用 filter 反白；
+ * ComfyUI 是黄底 C，保持原色。
+ */
+.mori-api-nav-vendor-icon img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+.mori-api-nav-vendor[data-vendor-id="local-llama"] .mori-api-nav-vendor-icon img {
+  filter: invert(1) brightness(1.6);
+  opacity: 0.85;
+}
+.mori-api-nav-dot {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(236, 236, 238, 0.22);
+}
+.mori-api-nav-dot.is-ready {
+  background: #7fdc9a;
+  box-shadow: 0 0 6px rgba(127, 220, 154, 0.45);
+}
+
+/* ---------- 右侧主区：分类模型 ---------- */
+/*
+ * 这里不自己滚：外层 .mori-set-page-content 已经会滚。
+ * 之前两层都 overflow-y:auto，会出现两条滚动条，其中一条正好压在
+ * 卡片右边缘上，看着像 UI 重叠。现在只让外层滚，卡片区不再滚。
+ */
+.mori-api-models {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: auto;
+  overflow: visible;
+}
+.mori-api-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex: 0 0 auto;
+  margin-bottom: 12px;
+}
+.mori-api-head h2 {
+  margin: 0;
+  font-size: calc(15px * var(--mori-ui-scale, 1));
+  font-weight: 600;
+  color: #f2f2f4;
+}
+.mori-api-count {
+  font-size: calc(11px * var(--mori-ui-scale, 1));
+  color: rgba(236, 236, 238, 0.36);
+}
+.mori-api-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.mori-api-group { display: flex; flex-direction: column; gap: 7px; }
+.mori-api-group-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.mori-api-group-title {
+  font-size: calc(11.5px * var(--mori-ui-scale, 1));
+  font-weight: 600;
+  color: rgba(236, 236, 238, 0.72);
+}
+.mori-api-group-count {
+  min-width: 16px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  font-size: calc(9.5px * var(--mori-ui-scale, 1));
+  line-height: 15px;
+  text-align: center;
+  color: rgba(236, 236, 238, 0.5);
+}
+.mori-api-model-list { display: flex; flex-direction: column; gap: 5px; }
+.mori-api-model {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.025);
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+.mori-api-model:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+.mori-api-model.is-off { opacity: 0.5; }
+.mori-api-model-main { flex: 1 1 auto; min-width: 0; }
+.mori-api-model-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: calc(12.5px * var(--mori-ui-scale, 1));
+  font-weight: 600;
+  color: rgba(236, 236, 238, 0.9);
+}
+.mori-api-tag {
+  padding: 0 5px;
+  border-radius: 4px;
+  background: rgba(120, 170, 255, 0.14);
+  color: rgba(159, 198, 255, 0.92);
+  font-size: calc(9px * var(--mori-ui-scale, 1));
+  font-weight: 500;
+  line-height: 15px;
+}
+.mori-api-model-id {
+  margin-top: 2px;
+  font-family: "Cascadia Code", "Consolas", ui-monospace, monospace;
+  font-size: calc(10px * var(--mori-ui-scale, 1));
+  color: rgba(236, 236, 238, 0.38);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mori-api-model-hint {
+  margin-top: 2px;
+  font-size: calc(10.5px * var(--mori-ui-scale, 1));
+  color: rgba(236, 236, 238, 0.5);
+}
+.mori-api-model-state {
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(127, 220, 154, 0.14);
+  color: #9ee7b6;
+  font-size: calc(10px * var(--mori-ui-scale, 1));
+}
+.mori-api-model-state.is-off {
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(236, 236, 238, 0.45);
+}
+
+/* ---------- 切换动画 ---------- */
+/* 厂商列表逐条滑入（和分类导航的 mori-nav-in 同一节奏） */
+.mori-api-nav-mode .mori-api-nav-vendor {
+  animation: mori-nav-in .34s ease backwards;
+}
+.mori-api-nav-mode .mori-api-nav-vendor:nth-child(1) { animation-delay: .02s; }
+.mori-api-nav-mode .mori-api-nav-vendor:nth-child(2) { animation-delay: .06s; }
+.mori-api-nav-mode .mori-api-nav-vendor:nth-child(3) { animation-delay: .10s; }
+.mori-api-nav-mode .mori-api-nav-vendor:nth-child(4) { animation-delay: .14s; }
+.mori-api-nav-mode .mori-api-nav-vendor:nth-child(5) { animation-delay: .18s; }
+.mori-api-nav-mode .mori-api-nav-vendor:nth-child(6) { animation-delay: .22s; }
+.mori-api-nav-title {
+  animation: mori-nav-in .30s ease backwards;
+}
+
+/* 右侧模型区：分类逐块淡入 */
+.mori-api-model {
+  animation: mori-pane-in .32s ease backwards;
+}
+.mori-api-group:nth-child(1) .mori-api-model:nth-child(1) { animation-delay: .04s; }
+.mori-api-group:nth-child(1) .mori-api-model:nth-child(2) { animation-delay: .08s; }
+.mori-api-group:nth-child(1) .mori-api-model:nth-child(3) { animation-delay: .12s; }
+.mori-api-group:nth-child(2) .mori-api-model:nth-child(1) { animation-delay: .16s; }
+.mori-api-group:nth-child(2) .mori-api-model:nth-child(2) { animation-delay: .20s; }
+.mori-api-group:nth-child(3) .mori-api-model:nth-child(1) { animation-delay: .24s; }
+.mori-api-group:nth-child(3) .mori-api-model:nth-child(2) { animation-delay: .28s; }
+.mori-api-group:nth-child(3) .mori-api-model:nth-child(3) { animation-delay: .32s; }
+
+@keyframes mori-nav-in {
+  from { opacity: 0; transform: translateX(-10px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes mori-pane-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mori-api-nav-mode .mori-api-nav-vendor,
+  .mori-api-nav-title,
+  .mori-api-model { animation: none; }
+}
+/* ---------- 模型目录栏 ---------- */
+.mori-api-dirbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  margin-bottom: 12px;
+  padding: 7px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.022);
+}
+.mori-api-dirbar[hidden] { display: none; }
+.mori-api-dirbar-label {
+  flex: 0 0 auto;
+  font-size: calc(10.5px * var(--mori-ui-scale, 1));
+  color: rgba(236, 236, 238, 0.4);
+}
+.mori-api-dirpath {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: "Cascadia Code", "Consolas", ui-monospace, monospace;
+  font-size: calc(10.5px * var(--mori-ui-scale, 1));
+  color: rgba(236, 236, 238, 0.72);
+}
+.mori-api-dirbtn {
+  flex: 0 0 auto;
+  height: 24px;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  background: transparent;
+  color: rgba(236, 236, 238, 0.72);
+  font: inherit;
+  font-size: calc(11px * var(--mori-ui-scale, 1));
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+.mori-api-dirbtn:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+
+/* ---------- 模型目录选择面板 ---------- */
+.mori-md-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+}
+.mori-md-modal.is-hidden { display: none; }
+.mori-md-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(660px, 88vw);
+  height: min(520px, 82vh);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  background: #17191f;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+  animation: mori-md-in 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes mori-md-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.mori-md-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 0 0 auto;
+  padding: 12px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.mori-md-title { font-size: calc(13px * var(--mori-ui-scale, 1)); font-weight: 600; color: #f2f2f4; }
+.mori-md-close {
+  width: 22px; height: 22px;
+  display: grid; place-items: center;
+  border: 0; border-radius: 5px;
+  background: transparent;
+  color: rgba(236, 236, 238, 0.5);
+  font-size: calc(15px * var(--mori-ui-scale, 1)); line-height: 1;
+  cursor: pointer;
+}
+.mori-md-close:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+.mori-md-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  padding: 8px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+.mori-md-up {
+  flex: 0 0 auto;
+  width: 24px; height: 24px;
+  display: grid; place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  background: transparent;
+  color: rgba(236, 236, 238, 0.6);
+  font-size: calc(12px * var(--mori-ui-scale, 1));
+  cursor: pointer;
+}
+.mori-md-up:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+.mori-md-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.mori-md-crumbs::-webkit-scrollbar { display: none; }
+.mori-md-crumb {
+  flex: 0 0 auto;
+  padding: 2px 6px;
+  border: 0; border-radius: 5px;
+  background: transparent;
+  color: rgba(236, 236, 238, 0.6);
+  font: inherit; font-size: calc(11px * var(--mori-ui-scale, 1));
+  white-space: nowrap;
+  cursor: pointer;
+}
+.mori-md-crumb:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+.mori-md-sep { color: rgba(236, 236, 238, 0.28); font-size: calc(10px * var(--mori-ui-scale, 1)); }
+.mori-md-body { display: flex; flex: 1 1 auto; min-height: 0; }
+.mori-md-side {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 0 0 132px;
+  padding: 8px 6px;
+  border-right: 1px solid rgba(255, 255, 255, 0.05);
+  overflow-y: auto;
+}
+.mori-md-place {
+  padding: 6px 8px;
+  border: 0; border-radius: 6px;
+  background: transparent;
+  color: rgba(236, 236, 238, 0.6);
+  font: inherit; font-size: calc(11.5px * var(--mori-ui-scale, 1));
+  text-align: left;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  cursor: pointer;
+}
+.mori-md-place:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
+.mori-md-list { flex: 1 1 auto; min-width: 0; padding: 6px; overflow-y: auto; }
+.mori-md-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 9px;
+  border: 0; border-radius: 7px;
+  background: transparent;
+  color: rgba(236, 236, 238, 0.78);
+  font: inherit; font-size: calc(12px * var(--mori-ui-scale, 1));
+  text-align: left;
+  cursor: pointer;
+}
+.mori-md-item:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
+.mori-md-folder { flex: 0 0 auto; width: 14px; height: 14px; opacity: 0.6; }
+.mori-md-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mori-md-empty { padding: 24px 12px; text-align: center; font-size: calc(11.5px * var(--mori-ui-scale, 1)); color: rgba(236, 236, 238, 0.34); }
+.mori-md-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex: 0 0 auto;
+  padding: 10px 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+.mori-md-current-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: calc(10.5px * var(--mori-ui-scale, 1));
+  color: rgba(236, 236, 238, 0.4);
+}
+.mori-md-current-wrap code {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: "Cascadia Code", "Consolas", ui-monospace, monospace;
+  font-size: calc(10.5px * var(--mori-ui-scale, 1));
+  color: rgba(236, 236, 238, 0.75);
+}
+.mori-md-actions { display: flex; gap: 8px; flex: 0 0 auto; }
+.mori-md-btn {
+  height: 30px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  background: transparent;
+  color: rgba(236, 236, 238, 0.72);
+  font: inherit; font-size: calc(11.5px * var(--mori-ui-scale, 1));
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+.mori-md-btn:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+.mori-md-btn.is-primary {
+  border-color: rgba(120, 170, 255, 0.45);
+  background: rgba(120, 170, 255, 0.18);
+  color: #dbe9ff;
+}
+.mori-md-btn.is-primary:hover { background: rgba(120, 170, 255, 0.28); color: #fff; }
+/* ---------- API 子页：左侧窗口放宽到 2/8 ---------- */
+/*
+ * API 子页宽度现在与主页侧栏一致（都是 1/9）。
+ * 之前为了放下被截断的厂商名临时放宽到 20%，但用户要求统一 1/9，
+ * 进子页不再变宽；厂商名用省略号显示即可。
+ */
+/* 用 data-surface 一起限定，权重高于 home.css 里那条，避免加载顺序影响 */
+body[data-surface="settings"].mori-api-nav-mode {
+  /* API 子页：左窗口和普通侧栏一样窄（7%），厂商用图标展示 */
+  --mori-sidebar-w: 7%;
+}
+
+/* 返回上一页：底部按钮组里的小图标键，和主页/设置并排 */
+.mori-api-back[hidden] { display: none; }
+.mori-api-back {
+  border-color: rgba(120, 170, 255, 0.28);
+  background: rgba(120, 170, 255, 0.12);
+  color: #b8d4ff;
+}
+.mori-api-back:hover {
+  border-color: rgba(120, 170, 255, 0.5);
+  background: rgba(120, 170, 255, 0.22);
+  color: #fff;
+}
+/* API 子页底部有三个键（返回/主页/设置），窄侧栏时收一点间距防溢出 */
+body.mori-api-nav-mode .mori-sidebar-foot {
+  gap: 5px;
+  padding-left: 2px;
+  padding-right: 2px;
+}
+/* ---------- 滚动条：细、贴最右、不压卡片 ---------- */
+/*
+ * 1) 右侧留出滚动条宽度（10px），卡片不再被滚动条盖住
+ * 2) 滚动条本身做细（8px）、圆角凹槽，视觉上贴在面板最右缘
+ */
+body.mori-api-nav-mode .mori-set-page-content {
+  padding-right: 20px;
+  scrollbar-gutter: stable;
+}
+body.mori-api-nav-mode .mori-set-page-content::-webkit-scrollbar {
+  width: 8px;
+}
+body.mori-api-nav-mode .mori-set-page-content::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 6px 0;
+}
+body.mori-api-nav-mode .mori-set-page-content::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+body.mori-api-nav-mode .mori-set-page-content::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.26);
+  background-clip: padding-box;
+}
+/* Firefox */
+body.mori-api-nav-mode .mori-set-page-content {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+}
+
+/* ---------- 修复 API 页滚轮失效 ---------- */
+/*
+ * 高度链必须是「确定高度 → 子元素 min-height:0 → 滚动容器 flex:1」，
+ * 否则 overflow-y:auto 拿不到有效高度，滚轮会滚不动：
+ *
+ *   .mori-settings-page  position:absolute; inset:0   （高度确定）
+ *     └ .mori-set-page-body   display:flex; column; min-height:0
+ *         └ .mori-set-page-content  flex:1; min-height:0; overflow-y:auto  ← 真正滚这里
+ *             └ .mori-api-pane / .mori-api  内容自然撑开
+ *
+ * 原来 .mori-set-page-body 是 display:block 且没有高度限制，
+ * 内容会把容器顶大，滚动条无处可滚，滚轮自然失效。
+ */
+/* 对设置页所有分类生效，不只 API 页 */
+body[data-surface="settings"] .mori-set-page-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+body[data-surface="settings"] .mori-set-page-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* ============================================================
+   自定义厂商相关（叠加在 18:57 版布局之上）
+   ============================================================ */
+/* 空状态 */
+.mori-api-empty {
+  padding: 24px 16px;
+  border: 1px dashed rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  text-align: center;
+  font-size: calc(11.5px * var(--mori-ui-scale, 1));
+  line-height: 1.6;
+  color: rgba(236, 236, 238, 0.38);
+}
+
+
+
+/* ============================================================
+   API 配置面板：点击「API 配置」后右侧大窗口整体切换成这个面板
+   ============================================================ */
+.mori-api-form-host[hidden] { display: none; }
+.mori-api-form-host {
+  display: grid;
+  /* 自适应多列：每列 200px，窗口越宽排得越多 */
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
+  align-content: start;
+  /* 滚动交给外层 .mori-set-page-content；这里不设高度、不自己滚，
+     否则两层 overflow-y:auto 叠加会挤压内容造成错位 */
+  min-height: 0;
+  padding: 2px 2px 8px;
+}
+
+/* 右侧视图切换动画：hidden 切换时重放淡入，不再生硬闪现 */
+.mori-api.is-entering,
+.mori-api-form-host.is-entering {
+  animation: mori-view-in 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes mori-view-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mori-api.is-entering,
+  .mori-api-form-host.is-entering { animation: none; }
+}
+.mori-api-panel-head {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 2px 10px;
+  flex: 0 0 auto;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.mori-api-panel-title {
+  font-size: calc(13px * var(--mori-ui-scale, 1));
+  font-weight: 600;
+  color: #f2f2f4;
+}
+.mori-api-panel-sub {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  font-size: calc(10px * var(--mori-ui-scale, 1));
+  line-height: 1.5;
+  color: rgba(236, 236, 238, 0.4);
+}
+.mori-api-panel-back {
+  grid-column: 2;
+  grid-row: 1;
+  height: 23px;
+  padding: 0 8px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 7px;
+  background: transparent;
+  color: rgba(236, 236, 238, 0.6);
+  font: inherit;
+  font-size: calc(10.5px * var(--mori-ui-scale, 1));
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+.mori-api-panel-back:hover {
+  background: rgba(120, 170, 255, 0.12);
+  border-color: rgba(120, 170, 255, 0.32);
+  color: #b8d4ff;
+}

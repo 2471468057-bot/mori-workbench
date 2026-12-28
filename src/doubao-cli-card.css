@@ -1,0 +1,265 @@
+/* 豆包 CLI 登录卡片 + 二维码弹窗（独立样式，不覆盖原厂商卡片） */
+
+.mori-doubao-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+  box-sizing: border-box;
+}
+
+.mori-doubao-card-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.mori-doubao-avatar {
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  overflow: hidden;
+}
+.mori-doubao-avatar img { width: 100%; height: 100%; display: block; object-fit: cover; border-radius: 11px; }
+.mori-doubao-meta { flex: 1 1 auto; min-width: 0; }
+.mori-doubao-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #e6e7ee;
+  line-height: 1.3;
+}
+.mori-doubao-sub {
+  margin-top: 2px;
+  font-size: 10px;
+  color: rgba(236, 236, 238, 0.48);
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mori-doubao-state {
+  flex: 0 0 auto;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  color: rgba(236, 236, 238, 0.55);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.mori-doubao-card.is-logged-in .mori-doubao-state {
+  color: #a7f3c9;
+  background: rgba(110, 231, 168, 0.12);
+  border-color: rgba(110, 231, 168, 0.3);
+}
+
+.mori-doubao-caps {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.22);
+}
+.mori-doubao-caps[hidden] { display: none; }
+.mori-doubao-accounts {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.mori-doubao-account {
+  display: flex;
+  align-items: center;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid transparent;
+}
+.mori-doubao-account.is-active {
+  border-color: rgba(91, 124, 255, 0.45);
+  background: rgba(91, 124, 255, 0.12);
+}
+.mori-doubao-account-pick {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: rgba(236, 236, 238, 0.8);
+  font: inherit;
+  font-size: 11px;
+  text-align: left;
+  cursor: pointer;
+}
+.mori-doubao-account-pick i {
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(236, 236, 238, 0.3);
+}
+.mori-doubao-account-pick i.is-on { background: #6ee7a8; }
+.mori-doubao-account-del {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  margin-right: 3px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: rgba(236, 236, 238, 0.4);
+  cursor: pointer;
+}
+.mori-doubao-account-del:hover { color: #fca5a5; background: rgba(248, 113, 113, 0.12); }
+.mori-doubao-cap {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  color: rgba(236, 236, 238, 0.85);
+}
+.mori-doubao-cap i {
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #6ee7a8;
+  box-shadow: 0 0 6px rgba(110, 231, 168, 0.6);
+}
+.mori-doubao-cap span { flex: 1 1 auto; }
+.mori-doubao-cap b { font-size: 10px; font-weight: 500; color: #6ee7a8; }
+
+.mori-doubao-actions { display: flex; gap: 8px; }
+.mori-doubao-btn {
+  flex: 1 1 auto;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(236, 236, 238, 0.85);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+.mori-doubao-btn[hidden] { display: none; }
+.mori-doubao-btn:hover { background: rgba(255, 255, 255, 0.12); }
+.mori-doubao-btn.is-primary {
+  background: linear-gradient(135deg, #5b7cff, #7c5cff);
+  border-color: transparent;
+  color: #fff;
+  font-weight: 600;
+}
+.mori-doubao-btn.is-primary:hover { filter: brightness(1.1); }
+.mori-doubao-btn.is-danger { color: #fca5a5; border-color: rgba(248, 113, 113, 0.28); }
+
+/* 二维码弹窗 */
+.mori-doubao-qr-modal {
+  position: absolute;
+  inset: 0;
+  z-index: 2100;
+  display: grid;
+  place-items: center;
+  background: rgba(8, 8, 12, 0.68);
+  backdrop-filter: blur(8px);
+  animation: mori-db-fade-in 0.18s ease;
+}
+.mori-doubao-qr-modal.is-closing {
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+@keyframes mori-db-fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+.mori-doubao-qr-dialog {
+  position: relative;
+  width: 300px;
+  padding: 20px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: linear-gradient(160deg, #22212b, #16151c);
+  box-shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.8);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  animation: mori-db-pop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes mori-db-pop {
+  from { opacity: 0; transform: translateY(10px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+.mori-doubao-qr-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: rgba(236, 236, 238, 0.5);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.mori-doubao-qr-close:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+.mori-doubao-qr-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #e6e7ee;
+}
+.mori-doubao-qr-brand img { width: 28px; height: 28px; border-radius: 7px; object-fit: cover; }
+
+.mori-doubao-qr-stage {
+  position: relative;
+  width: 196px;
+  height: 196px;
+  padding: 8px;
+  border-radius: 12px;
+  background: #fff;
+  box-sizing: border-box;
+}
+.mori-doubao-qr-img { width: 100%; height: 100%; display: block; object-fit: contain; }
+.mori-doubao-qr-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.96);
+  animation: mori-db-fade-in 0.2s ease;
+}
+.mori-doubao-qr-overlay[hidden] { display: none; }
+.mori-doubao-qr-check {
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #22c55e;
+  color: #fff;
+  box-shadow: 0 8px 20px -4px rgba(34, 197, 94, 0.5);
+}
+.mori-doubao-qr-check svg { width: 30px; height: 30px; }
+.mori-doubao-qr-success-text {
+  font-size: 16px;
+  font-weight: 700;
+  color: #15803d;
+}
+.mori-doubao-qr-hint {
+  font-size: 11px;
+  line-height: 1.5;
+  color: rgba(236, 236, 238, 0.6);
+  text-align: center;
+}

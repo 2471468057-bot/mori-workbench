@@ -1,0 +1,19 @@
+{
+  "projects": {
+    "arknights": {
+      "program": "C:/Windows/System32/notepad.exe",
+      "args": [],
+      "detail_url": "https://ak.hypergryph.com/"
+    },
+    "endfield": {
+      "program": "C:/Windows/System32/calc.exe",
+      "args": [],
+      "detail_url": "https://endfield.hypergryph.com/"
+    },
+    "popucom": {
+      "program": "C:/Windows/System32/charmap.exe",
+      "args": [],
+      "detail_url": "https://popucom.hypergryph.com/"
+    }
+  }
+}

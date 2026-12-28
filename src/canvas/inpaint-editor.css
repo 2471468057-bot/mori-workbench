@@ -1,0 +1,285 @@
+/* ============================================================
+   精准修改（局部重绘）编辑器
+   ============================================================ */
+
+.inpaint-editor {
+  position: absolute;
+  /* 低于原版输入框（60），避免盖住面板 */
+  z-index: 55;
+  pointer-events: auto;
+  font-family: "Inter", "Microsoft YaHei", system-ui, sans-serif;
+}
+.inpaint-editor[hidden] {
+  display: none !important;
+}
+
+/* ---------- 图片舞台 ---------- */
+.ie-stage {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #0e1016;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.ie-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.ie-mask {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: rgba(6, 8, 12, 0.45);
+}
+
+/* ---------- 多个选区 ---------- */
+.ie-sels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.ie-sel {
+  position: absolute;
+  border: 1.5px solid rgba(130, 190, 255, 0.95);
+  border-radius: 5px;
+  background: rgba(130, 190, 255, 0.12);
+  box-shadow:
+    0 0 14px rgba(120, 180, 255, 0.5),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+  box-sizing: border-box;
+}
+.ie-sel.is-draft {
+  border-style: dashed;
+  background: rgba(130, 190, 255, 0.08);
+}
+.ie-sel-idx {
+  position: absolute;
+  top: -9px;
+  left: -9px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #82beff;
+  color: #0e1016;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+.ie-hint {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(12, 15, 22, 0.82);
+  border: 1px solid rgba(150, 190, 255, 0.28);
+  color: rgba(220, 232, 252, 0.9);
+  font-size: 11.5px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.ie-hint[hidden] {
+  display: none !important;
+}
+
+/* ---------- 底部细操作条 ---------- */
+.ie-bar {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 10px);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 6px 5px 10px;
+  border-radius: 999px;
+  background: rgba(24, 27, 36, 0.97);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 16px 40px -16px rgba(0, 0, 0, 0.95);
+  white-space: nowrap;
+}
+.ie-bar[hidden] {
+  display: none !important;
+}
+.ie-count-tip {
+  font-size: 10.5px;
+  color: rgba(170, 195, 235, 0.72);
+  font-variant-numeric: tabular-nums;
+}
+.ie-btn {
+  height: 26px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(235, 238, 248, 0.8);
+  font: 500 11.5px "Inter", "Microsoft YaHei", system-ui, sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+.ie-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+.ie-btn:active {
+  transform: scale(0.96);
+}
+
+/* ============================================================
+   精准修改双态（body class 驱动）
+   · inpaint-card  → 卡片态：镜头对准卡片放大，输入框缩成一小条
+   · inpaint-input → 输入态：卡片缩小、镜头移到输入框，输入框放大
+   ============================================================ */
+
+/* 画布内容：两态都保持不透明（只用 filter 降亮度，opacity 会让卡片半透明） */
+body.inpaint-card .canvas-world,
+body.inpaint-card .canvas-edges,
+body.inpaint-input .canvas-world,
+body.inpaint-input .canvas-edges {
+  filter: brightness(0.6) saturate(0.85);
+  transition: filter 0.42s ease;
+}
+
+/* 选区层：输入态时隐藏（它和卡片叠着会显出重影） */
+body.inpaint-input .inpaint-editor .ie-stage {
+  display: none !important;
+}
+/* 卡片态保留选区层（还要继续框选） */
+body.inpaint-card .inpaint-editor .ie-stage {
+  display: block !important;
+  opacity: 0.85;
+  transition: opacity 0.42s ease;
+}
+
+/* 操作条（重选/撤销/取消）：输入态隐藏，避免和放大的输入框打架 */
+body.inpaint-input .inpaint-editor .ie-bar {
+  display: none !important;
+}
+
+/* ---- 卡片态：输入框缩成一小条（只留一点） ----
+   注意：这里**不用 transform: scale** 缩小整个面板 ——
+   缩放后文字和按钮会跟着变小、难以点击（用户反馈"框选后输入框没了"）。
+   改成「压扁成一条」：输入框变单行、隐藏模型/比例等无关控件，
+   面板宽度也收窄，保持可读可点。
+   ------------------------------------------------------------------ */
+body.inpaint-card .ppanel {
+  /*
+   * 固定窄宽度（不用 width:auto —— 那样 JS 按固定宽算的 left 就会偏）。
+   * 320px 足够放一行输入 + 发送按钮。
+   */
+  width: 320px !important;
+  z-index: 200 !important;
+  transition:
+    width 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    padding 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  padding: 6px 10px !important;
+  border-radius: 14px;
+}
+/* 输入区压成一行 */
+body.inpaint-card .ppanel-body {
+  margin-bottom: 0 !important;
+  overflow: hidden;
+}
+body.inpaint-card .ppanel-input {
+  height: 22px !important;
+  line-height: 22px;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+/* 底栏只留发送按钮（模型/比例/更多/优化都收起） */
+body.inpaint-card .ppanel-bar > *:not(.ppanel-send):not(.ppanel-spacer) {
+  display: none !important;
+}
+/* 选区缩略图条：卡片态只占一行（横向滚动），避免面板被撑高 */
+body.inpaint-card .ppanel-chips {
+  padding: 0 0 6px !important;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  max-height: 44px;
+}
+body.inpaint-card .ppanel-inpaints {
+  flex-wrap: nowrap;
+}
+
+/* ---- 输入态：输入框放大、贴在视口底部 ----
+   用独立的 `scale` 属性（不是 transform）——
+   面板的入场动画用 WAAPI 的 translate/fill:both，若这里用 transform:scale
+   会被 WAAPI 的 transform 覆盖；`scale` 属性与 `transform` 互不干扰。
+   ------------------------------------------------------------------ */
+body.inpaint-input .ppanel {
+  scale: 1.22;
+  transform-origin: bottom center;
+  z-index: 200 !important;
+  transition: scale 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/*
+ * @ 提及弹窗必须压在面板**上面**。
+ *
+ * 弹窗是面板的兄弟节点（挂在 host 层），默认 z-index 90；
+ * 而精准修改把面板提到了 200 —— 结果正交 @ 弹出来的候选列表
+ * 被面板整个盖住：看不见、也点不到（用户反馈「输入 @ 无法选择」）。
+ */
+body.inpaint-card .ppanel-mention,
+body.inpaint-input .ppanel-mention {
+  z-index: 320 !important;
+}
+
+/* ============================================================
+   赛博朋克马赛克揭示动画
+   ============================================================ */
+.cyber-mosaic {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  border-radius: inherit;
+  pointer-events: none;
+  overflow: hidden;
+  background-image:
+    repeating-conic-gradient(
+      from 0deg,
+      rgba(0, 240, 255, 0.92) 0deg 90deg,
+      rgba(255, 0, 200, 0.86) 90deg 180deg,
+      rgba(120, 60, 255, 0.9) 180deg 270deg,
+      rgba(0, 255, 170, 0.86) 270deg 360deg
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.55) 0 6px,
+      transparent 6px 12px
+    );
+  background-size: 18px 18px, 100% 100%;
+  animation:
+    cyber-mosaic-in 0.18s steps(2, end) both,
+    cyber-mosaic-hue 1.1s linear infinite,
+    cyber-mosaic-out 0.5s ease 1.05s both;
+  filter: saturate(1.5) contrast(1.15);
+}
+@keyframes cyber-mosaic-in {
+  from { opacity: 0; background-size: 6px 6px, 100% 100%; }
+  to { opacity: 1; background-size: 18px 18px, 100% 100%; }
+}
+@keyframes cyber-mosaic-hue {
+  from { filter: saturate(1.5) contrast(1.15) hue-rotate(0deg); }
+  to { filter: saturate(1.5) contrast(1.15) hue-rotate(360deg); }
+}
+@keyframes cyber-mosaic-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}

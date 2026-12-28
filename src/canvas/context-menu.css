@@ -1,0 +1,57 @@
+/* 画布右键菜单 */
+
+.cmenu {
+  position: absolute;
+  z-index: 90;
+  min-width: 132px;
+  display: none;
+  flex-direction: column;
+  gap: 1px;
+  padding: 5px;
+  border-radius: 11px;
+  background: #24252a;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.85);
+  transform-origin: 0 0;
+  user-select: none;
+}
+.cmenu.is-visible { display: flex; }
+
+.cmenu-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  height: 30px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: rgba(230, 231, 238, 0.86);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+/* hidden 属性对 display:flex 无效，必须显式覆盖 */
+.cmenu-item[hidden] {
+  display: none !important;
+}
+.cmenu-item:hover {
+  background: rgba(255, 255, 255, 0.09);
+  color: #fff;
+}
+.cmenu-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  color: rgba(230, 231, 238, 0.6);
+}
+.cmenu-item:hover .cmenu-icon { color: #b9c4ff; }
+
+/* 危险操作（删除）用红色 */
+.cmenu-item.is-danger { color: #ff7a7a; }
+.cmenu-item.is-danger:hover { background: rgba(255, 90, 90, 0.12); color: #ff9a9a; }
+.cmenu-item.is-danger:hover .cmenu-icon { color: #ff9a9a; }
+.cmenu-label { flex: 1 1 auto; }

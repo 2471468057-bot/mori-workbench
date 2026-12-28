@@ -1,0 +1,17 @@
+/* ============================================================
+   左侧子页面（left-subpage.ts）
+   ------------------------------------------------------------
+   复用主区唯一的 ComfyUI iframe，不新建第二个、不重新加载。
+   这个类只负责状态标记；左窗宽度与面板定位在 shell.css / comfy-page.css。
+   ============================================================ */
+
+body.left-subpage-open .mori-comfy-sidebar-mirror {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+
+body.left-subpage-open .mori-cui-page {
+  /* 与左窗宽度扩展同步，面板内容由 iframe 内部按「先到位再出现」淡入 */
+  transition: left 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}

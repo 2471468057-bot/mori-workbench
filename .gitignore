@@ -1,0 +1,58 @@
+# ===== 依赖 / 构建产物 =====
+node_modules/
+canvas-engine/node_modules/
+dist/
+src-tauri/target/
+*.log
+
+# ===== 模型与本地运行时（体积过大，不上传）=====
+src-tauri/llama-runtime/
+src-tauri/llama-runtime-prism/
+src-tauri/ninfer/
+src-tauri/kvmem/
+src-tauri/llama/
+src-tauri/models/
+models/
+*.gguf
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.onnx
+*.mlmodel
+*.glb
+*.fbx
+*.obj
+*.exr
+*.hdr
+
+# ===== 内置软件静态产物 / 大资产（按需重新生成）=====
+public/photocraft/app/
+public/comfyui/
+public/official/
+vendor/
+app/
+official/
+canvas-store/
+stage-scene-fbx/
+stage-scene-for-davinci/
+release/
+
+# ===== 备份 / 本地数据 =====
+.backup/
+.mori/
+_downloads/
+_reference/
+.agents/
+
+# ===== 敏感配置 =====
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+
+# ===== 系统文件 =====
+Thumbs.db
+.DS_Store
+desktop.ini

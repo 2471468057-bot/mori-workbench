@@ -1,0 +1,246 @@
+/* 角度微调面板 · 按参考图重写 */
+
+.angle-editor {
+  position: absolute;
+  z-index: 90;
+  width: 342px;
+  border-radius: 14px;
+  background: #232327;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 22px 60px -16px rgba(0, 0, 0, 0.9);
+  padding: 12px 12px 10px;
+  box-sizing: border-box;
+  color: #e6e7ee;
+  font-family: "Inter", "Microsoft YaHei", system-ui, sans-serif;
+  /* 空间不足时从顶部往下缩小，顶边始终贴卡片下方 */
+  transform-origin: top center;
+  animation: ae-in 0.24s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+.angle-editor[hidden] { display: none; }
+@keyframes ae-in {
+  from { opacity: 0; translate: 0 -6px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+/* 标题栏 */
+.ae-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.ae-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(230, 231, 238, 0.9);
+}
+.ae-close {
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: rgba(230, 231, 238, 0.5);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+.ae-close:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+
+/* 主体：左预览 + 右控件 */
+.ae-body {
+  display: grid;
+  grid-template-columns: 138px 1fr;
+  gap: 14px;
+  align-items: stretch;
+}
+
+/* 3D 立方体预览（可拖拽旋转 / 滚轮缩放） */
+.ae-preview {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 190px;
+  border-radius: 10px;
+  background: #1b1c20;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.ae-preview.is-dragging { cursor: grabbing; }
+
+.ae-stage {
+  width: 112px;
+  height: 112px;
+  perspective: 480px;
+  display: grid;
+  place-items: center;
+}
+.ae-cube {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  transform-style: preserve-3d;
+  /* 默认纯正面（0° 正对观者） */
+  transform: rotateX(0deg) rotateY(0deg);
+  will-change: transform;
+}
+.ae-face {
+  position: absolute;
+  width: 64px;
+  height: 64px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #24252a;
+  background-size: cover;
+  background-position: center;
+  box-sizing: border-box;
+}
+.ae-front  { transform: translateZ(32px); }
+.ae-back   { transform: rotateY(180deg) translateZ(32px); background: #1b1c20; }
+.ae-left   { transform: rotateY(-90deg) translateZ(32px); background: #1f2025; }
+.ae-right  { transform: rotateY(90deg) translateZ(32px); background: #1f2025; }
+.ae-top    { transform: rotateX(90deg) translateZ(32px); background: #2a2b31; }
+.ae-bottom { transform: rotateX(-90deg) translateZ(32px); background: #17181c; }
+
+/* 方块下方：当前角度 + 景别 */
+.ae-face-label {
+  position: absolute;
+  bottom: 8px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 9.5px;
+  letter-spacing: 0.4px;
+  color: rgba(230, 231, 238, 0.55);
+  pointer-events: none;
+}
+
+/* 右侧滑块 */
+.ae-controls {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+}
+/* 缩放下方：提示词输入区块 */
+.ae-prompt {
+  margin-top: 2px;
+}
+.ae-input {
+  width: 100%;
+  height: 54px;
+  resize: none;
+  box-sizing: border-box;
+  padding: 7px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+  color: #eceef4;
+  font: 400 11px/1.5 "Inter", "Microsoft YaHei", system-ui, sans-serif;
+  outline: none;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+.ae-input::placeholder { color: rgba(230, 231, 238, 0.32); }
+.ae-input:focus {
+  border-color: rgba(150, 185, 255, 0.45);
+  background: rgba(255, 255, 255, 0.08);
+}
+.ae-ctrl {
+  display: grid;
+  grid-template-columns: 28px 1fr 30px;
+  align-items: center;
+  gap: 6px;
+}
+.ae-label {
+  font-size: 10.5px;
+  color: rgba(230, 231, 238, 0.6);
+}
+.ae-val {
+  font-size: 10px;
+  text-align: right;
+  color: rgba(230, 231, 238, 0.72);
+  white-space: nowrap;
+}
+.ae-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.16);
+  outline: none;
+  cursor: pointer;
+}
+.ae-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #eef2ff;
+  box-shadow: 0 0 0 2px rgba(120, 160, 255, 0.35), 0 1px 4px rgba(0, 0, 0, 0.5);
+  cursor: grab;
+}
+.ae-range::-webkit-slider-thumb:active { cursor: grabbing; }
+.ae-range::-moz-range-thumb {
+  width: 11px;
+  height: 11px;
+  border: 0;
+  border-radius: 50%;
+  background: #eef2ff;
+  box-shadow: 0 0 0 2px rgba(120, 160, 255, 0.35);
+  cursor: grab;
+}
+
+/* 底栏：左侧重置 + 右下角生成 */
+.ae-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+.ae-reset {
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(230, 231, 238, 0.62);
+  font: 500 11px "Inter", "Microsoft YaHei", system-ui, sans-serif;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.ae-reset:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+/* 生成按钮：右下角主操作 */
+.ae-gen {
+  height: 28px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #f2f5ff, #dfe7fb);
+  color: #14161c;
+  font: 600 11.5px "Inter", "Microsoft YaHei", system-ui, sans-serif;
+  letter-spacing: 0.4px;
+  cursor: pointer;
+  box-shadow: 0 6px 16px -8px rgba(160, 190, 255, 0.9);
+  transition: transform 0.16s cubic-bezier(0.34, 1.5, 0.64, 1), box-shadow 0.16s ease,
+    filter 0.16s ease;
+}
+.ae-gen:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+  box-shadow: 0 9px 20px -8px rgba(170, 200, 255, 0.95);
+}
+.ae-gen:active { transform: scale(0.96); }

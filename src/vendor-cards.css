@@ -1,0 +1,372 @@
+
+/* ============================================================
+   API 配置：厂商卡片 + 分类模型窗口
+   ============================================================ */
+
+/* ---------- 厂商卡片 ---------- */
+.mori-vendor-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px 10px;
+  min-width: 0;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.022);
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+.mori-vendor-card:hover {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.035);
+}
+.mori-vendor-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+.mori-vendor-card-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(236, 236, 238, 0.9);
+}
+.mori-vendor-card-count {
+  flex: 0 0 auto;
+  font-size: 9px;
+  color: rgba(236, 236, 238, 0.34);
+}
+
+
+.mori-vendor-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.mori-vendor-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.mori-vendor-field label {
+  font-size: 9px;
+  font-weight: 600;
+  color: rgba(236, 236, 238, 0.5);
+}
+.mori-vendor-field input {
+  height: 24px;
+  padding: 0 7px;
+  box-sizing: border-box;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.03);
+  color: #ececee;
+  font: inherit;
+  font-size: 10.5px;
+  outline: none;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+.mori-vendor-field input::placeholder { color: rgba(236, 236, 238, 0.24); }
+.mori-vendor-field input:hover { background: rgba(255, 255, 255, 0.05); }
+.mori-vendor-field input:focus {
+  border-color: rgba(120, 170, 255, 0.5);
+  background: rgba(120, 170, 255, 0.06);
+}
+
+.mori-vendor-status {
+  min-height: 13px;
+  font-size: 9.5px;
+  color: rgba(159, 198, 255, 0.88);
+}
+
+.mori-vendor-actions {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.mori-vendor-btn {
+  flex: 1 1 auto;
+  height: 22px;
+  padding: 0 7px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  background: transparent;
+  color: rgba(236, 236, 238, 0.7);
+  font: inherit;
+  font-size: 10px;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+.mori-vendor-btn:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+.mori-vendor-btn:disabled { opacity: 0.5; cursor: wait; }
+.mori-vendor-btn.is-primary {
+  border-color: rgba(120, 170, 255, 0.45);
+  background: rgba(120, 170, 255, 0.18);
+  color: #dbe9ff;
+}
+.mori-vendor-btn.is-primary:hover { background: rgba(120, 170, 255, 0.28); color: #fff; }
+.mori-vendor-btn.is-danger:hover {
+  background: rgba(255, 108, 108, 0.18);
+  border-color: rgba(255, 108, 108, 0.35);
+  color: #ff8c8c;
+}
+
+/* ============================================================
+   分类模型窗口（保存后弹出）
+   ============================================================ */
+.mori-model-dlg {
+  /* absolute 相对 #mori-window 定位，继承窗口圆角裁剪，四角不再漏方角 */
+  position: absolute;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.68);
+  /* 去掉 backdrop-filter：它会创建合成层，WebView2 里导致子元素圆角裁剪失效、四角漏直角 */
+}
+.mori-model-dlg-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(600px, 88vw);
+  height: min(520px, 80vh);
+  border-radius: 14px;
+  /* 不加 border / box-shadow —— WebView2 下它们的直角会盖过圆角；
+     圆角完全由这个背景 + clip-path 决定 */
+  background: #17191f;
+  overflow: hidden;
+  border-radius: 14px;
+}
+.mori-model-dlg-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 0 0 auto;
+  height: 44px;
+  padding: 0 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.mori-model-dlg-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #f2f2f4;
+}
+.mori-model-dlg-close {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: rgba(236, 236, 238, 0.5);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+.mori-model-dlg-close:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+
+.mori-model-dlg-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  padding: 10px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+.mrd-mode-label {
+  font-size: 10px;
+  color: rgba(236, 236, 238, 0.4);
+  margin-right: 2px;
+}
+.mrd-mode-btn {
+  height: 24px;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(236, 236, 238, 0.6);
+  font: inherit;
+  font-size: 9.5px;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+.mrd-mode-btn:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+.mrd-mode-btn.is-active {
+  border-color: rgba(120, 170, 255, 0.45);
+  background: rgba(120, 170, 255, 0.18);
+  color: #dbe9ff;
+}
+
+.mori-model-dlg-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.mrd-group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 7px;
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(236, 236, 238, 0.85);
+}
+.mrd-group-count {
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  color: rgba(236, 236, 238, 0.45);
+  font-size: 9px;
+  font-weight: 500;
+  line-height: 15px;
+}
+.mrd-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 4px 8px;
+}
+.mrd-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 7px;
+  border-radius: 6px;
+  font-size: 10.5px;
+  color: rgba(236, 236, 238, 0.7);
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+.mrd-item:hover { background: rgba(255, 255, 255, 0.05); }
+.mrd-item input[type="checkbox"] {
+  flex: 0 0 auto;
+  width: 12px;
+  height: 12px;
+  accent-color: #78aaff;
+  cursor: pointer;
+}
+.mrd-item-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: "Cascadia Code", "Consolas", ui-monospace, monospace;
+  font-size: 10px;
+}
+.mrd-item-tag {
+  flex: 0 0 auto;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: rgba(255, 168, 88, 0.16);
+  color: #ffc48c;
+  font-size: 8px;
+  line-height: 13px;
+}
+
+.mori-model-dlg-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex: 0 0 auto;
+  padding: 10px 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+.mori-model-dlg-tip {
+  font-size: 10px;
+  color: rgba(236, 236, 238, 0.4);
+}
+
+/* ---------- 分类快捷按钮（Tab） ---------- */
+.mori-model-dlg-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  padding: 10px 16px;
+  overflow-x: auto;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  scrollbar-width: none;
+}
+.mori-model-dlg-tabs::-webkit-scrollbar { display: none; }
+.mrd-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.03);
+  color: rgba(236, 236, 238, 0.6);
+  font: inherit;
+  font-size: 11px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+.mrd-tab:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+.mrd-tab.is-active {
+  border-color: rgba(120, 170, 255, 0.45);
+  background: rgba(120, 170, 255, 0.18);
+  color: #dbe9ff;
+}
+.mrd-tab-count {
+  min-width: 16px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(236, 236, 238, 0.5);
+  font-size: 9px;
+  line-height: 16px;
+  text-align: center;
+}
+.mrd-tab.is-active .mrd-tab-count {
+  background: rgba(120, 170, 255, 0.3);
+  color: #dbe9ff;
+}
+/* ---------- 模型搜索框 ---------- */
+.mori-model-dlg-search {
+  flex: 0 0 auto;
+  padding: 10px 16px 2px;
+}
+.mori-model-dlg-search input {
+  width: 100%;
+  height: 30px;
+  padding: 0 11px;
+  box-sizing: border-box;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
+  color: #ececee;
+  font: inherit;
+  font-size: 11px;
+  outline: none;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+.mori-model-dlg-search input::placeholder { color: rgba(236, 236, 238, 0.3); }
+.mori-model-dlg-search input:hover { background: rgba(255, 255, 255, 0.05); }
+.mori-model-dlg-search input:focus {
+  border-color: rgba(120, 170, 255, 0.5);
+  background: rgba(120, 170, 255, 0.06);
+}
+/* 工具栏分隔线 */
+.mrd-toolbar-sep {
+  flex: 0 0 auto;
+  width: 1px;
+  height: 16px;
+  margin: 0 2px;
+  background: rgba(255, 255, 255, 0.12);
+}

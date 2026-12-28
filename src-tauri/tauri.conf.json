@@ -1,0 +1,60 @@
+{
+    "$schema": "https://schema.tauri.app/config/2",
+    "productName": "MORI 工作台",
+    "version": "0.1.0",
+    "identifier": "com.mori.workbench",
+    "build": {
+        "beforeDevCommand": "",
+        "devUrl": "http://localhost:1420",
+        "beforeBuildCommand": "npm run build",
+        "frontendDist": "../dist"
+    },
+    "app": {
+        "windows": [
+            {
+                "label": "main",
+                "title": "MORI 工作台",
+                "width": 1729,
+                "height": 894,
+                "minWidth": 1219,
+                "minHeight": 600,
+                "resizable": true,
+                "decorations": false,
+                "transparent": true,
+                "shadow": false,
+                "noRedirectionBitmap": true,
+                "backgroundColor": "#00000000",
+                "visible": true,
+                "dragDropEnabled": false,
+                "center": true
+            }
+        ],
+        "security": {
+            "csp": null,
+            "assetProtocol": {
+                "enable": true,
+                "scope": ["**"]
+            }
+        }
+    },
+    "bundle": {
+        "active": true,
+        "targets": "all",
+        "resources": {
+            "../../agent-runtime": "agent-runtime",
+            "../../node/node.exe": "node/node.exe"
+        },
+        "windows": {
+            "webviewInstallMode": {
+                "type": "downloadBootstrapper"
+            }
+        },
+        "icon": [
+            "icons/32x32.png",
+            "icons/128x128.png",
+            "icons/128x128@2x.png",
+            "icons/icon.icns",
+            "icons/icon.ico"
+        ]
+    }
+}

@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MORI 工作台</title>
+  <link rel="stylesheet" href="./src/shell.css" />
+  <link rel="stylesheet" href="./src/home.css" />
+  <link rel="stylesheet" href="./src/workspace.css" />
+
+
+
+</head>
+<body>
+  <!-- 最外层窗口容器：唯一负责圆角裁切与玻璃层定位，
+       让 backdrop-filter 被 overflow:hidden 正确裁切，四角不残留矩形底色 -->
+  <div id="mori-window">
+    <!-- 玻璃层（含模糊），由父级裁切圆角 -->
+    <div id="mori-glass" aria-hidden="true"></div>
+    <!-- 玻璃反光 -->
+    <div id="mori-glass-sheen" aria-hidden="true"></div>
+
+  <!-- 顶部拖拽条：整条可拖动窗口 -->
+  <div id="mori-drag-bar" data-tauri-drag-region></div>
+
+  <!-- 窗口按键 -->
+<div id="mori-winbtns">
+<button type="button" data-mori-win="min" aria-label="最小化" title="最小化">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 12h14"/></svg>
+</button>
+<button type="button" data-mori-win="close" aria-label="关闭" title="关闭">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+
+  <!-- 左侧边栏：默认收起，触边滑出。
+       内容随界面变化，但「主页」按键始终保留。 -->
+  <!-- 左侧边栏：保留外壳与既有 hook，仅内部 UI 对齐 DSH 原版 -->
+  <aside id="mori-sidebar" aria-label="主导航">
+    <!-- 品牌 + 新会话 -->
+    <div class="mori-sidebar-brand">
+      <div class="mori-brand-mark">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 5c3.5 1 6.5 3.5 8 6.5C10.5 14.5 7.5 17 4 18c4.2-.4 7.7-2.6 9.7-5.8C15.7 15.4 19 17.4 23 18c-3-1.4-5.6-3.7-7-6.5C17.6 8.7 20.2 6.4 23 5c-4 .6-7.3 2.6-9.3 5.8C11.7 7.6 8.2 5.4 4 5z" fill="currentColor"/></svg>
+        <span class="mori-brand-text">deepseek <b>HARNESS</b></span>
+      </div>
+      <button type="button" id="mori-sidebar-new" class="mori-new-session" aria-label="新会话" title="新会话">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="10"/></svg>
+      </button>
+    </div>
+
+    <!-- 主导航 -->
+    <nav id="mori-sidebar-nav" class="mori-sidebar-nav">
+    </nav>
+
+    <!-- 工作区 / 对话记录（保留原有 hook） -->
+    <div id="mori-sidebar-history" class="mori-sidebar-history">
+      <div class="mori-history-head">
+        <span class="mori-history-title">工作区</span>
+        <span class="mori-history-actions">
+          <button type="button" class="mori-history-act" id="mori-workspace-search" title="搜索">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          </button>
+          <button type="button" class="mori-history-act" id="mori-workspace-manage" title="管理">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="11" cy="17" r="2"/></svg>
+          </button>
+          <button type="button" class="mori-history-act" id="mori-workspace-add" title="新建工作区">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+        </span>
+      </div>
+      <div id="mori-history-list" class="mori-history-list"></div>
+    </div>
+
+    <!-- 画布 Agent 入口：只在画布空间(space)显示，主页不显示 -->
+    <div class="mori-ca-launch">
+      <button type="button" id="mori-sidebar-agent" class="mori-ca-launch-btn" aria-label="Agent" title="Agent 对话（操控画布）">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 7V4"/><circle cx="9" cy="13" r="1"/><circle cx="15" cy="13" r="1"/><path d="M9 17h6"/></svg>
+        <span>Agent</span>
+      </button>
+      <button type="button" id="mori-sidebar-workspace" class="mori-ca-launch-btn" aria-label="工作区" title="工作区（文件浏览）">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        <span>工作区</span>
+      </button>
+    </div>
+
+    <!-- 画布 Agent 对话面板（初始隐藏，点画布空间的 Agent 按钮展开） -->
+    <div id="mori-canvas-agent" class="mori-canvas-agent is-hidden">
+      <div class="mori-ca-head">
+        <span class="mori-ca-title">Agent · 画布</span>
+        <button type="button" id="mori-ca-close" class="mori-ca-close" title="收起">×</button>
+      </div>
+      <!-- 对话记录（单行紧凑，超出收进下拉） -->
+      <div class="mori-ca-history">
+        <div id="mori-ca-history-list" class="mori-ca-history-list"></div>
+        <button type="button" id="mori-ca-new" class="mori-ca-new" title="新建对话">＋</button>
+      </div>
+      <!-- 模型/引擎状态：加载进度、显存、上下文 -->
+      <div id="mori-ca-engine" class="mori-ca-engine" hidden>
+        <div class="mori-ca-engine-row">
+          <span id="mori-ca-engine-dot" class="mori-ca-engine-dot"></span>
+          <span id="mori-ca-engine-name" class="mori-ca-engine-name">本地模型</span>
+          <span id="mori-ca-engine-badge" class="mori-ca-engine-badge"></span>
+          <button type="button" id="mori-ca-engine-toggle" class="mori-ca-engine-toggle" title="展开详情">▾</button>
+        </div>
+        <div id="mori-ca-engine-detail" class="mori-ca-engine-detail">
+          <div class="mori-ca-engine-kv"><span>上下文</span><b id="mori-ca-engine-ctx">—</b></div>
+          <div class="mori-ca-engine-kv"><span>KV</span><b id="mori-ca-engine-kv">—</b></div>
+          <div class="mori-ca-engine-kv"><span>视觉</span><b id="mori-ca-engine-vision">—</b></div>
+          <div class="mori-ca-engine-kv"><span>显存</span><b id="mori-ca-engine-vram">—</b></div>
+          <div class="mori-ca-engine-kv"><span>生图后端</span><b id="mori-ca-engine-comfy">—</b></div>
+          <div class="mori-ca-engine-kv"><span>空闲</span><b id="mori-ca-engine-idle">—</b></div>
+          <pre id="mori-ca-engine-log" class="mori-ca-engine-log"></pre>
+        </div>
+      </div>
+
+      <div id="mori-ca-messages" class="mori-ca-messages"></div>
+
+      <!-- 加载/出图进度条 -->
+      <div id="mori-ca-progress" class="mori-ca-progress" hidden></div>
+
+      <!-- 运行状态条：思考中 / 工具运行 / tokens 与速度 -->
+      <div id="mori-ca-status" class="mori-ca-status" hidden>
+        <span id="mori-ca-spinner" class="mori-ca-spinner" hidden></span>
+        <span id="mori-ca-status-text" class="mori-ca-status-text"></span>
+        <span id="mori-ca-stats" class="mori-ca-stats"></span>
+      </div>
+
+      <!-- 输入卡片：对齐主页 composer 的结构 -->
+      <section class="mori-ca-card">
+        <div class="mori-ca-prompt-wrap">
+          <textarea id="mori-ca-prompt" class="mori-ca-prompt" placeholder="让 Agent 操控画布…" spellcheck="false"></textarea>
+        </div>
+        <div class="mori-ca-tools">
+          <button type="button" class="mori-ca-tool" title="模型">
+            <span id="mori-ca-model">本地模型</span>
+            <svg class="mori-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <button type="button" class="mori-ca-tool" title="思考等级">
+            专业
+            <svg class="mori-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="mori-ca-tools-right">
+            <button type="button" id="mori-ca-send" class="mori-ca-send" title="发送" disabled>
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!--
+      侧栏底部导航（按界面切换）
+      · 常驻三键：返回上一层 / 主页 / 设置 —— 任何界面都在
+      · 中间「上下文区」按 body[data-surface] 切换：
+          home / canvas → 项目库、画布空间
+          settings      → 设置分类
+    -->
+    <div class="mori-sidebar-foot">
+      <!-- 常驻：返回上一层 -->
+      <button type="button" id="mori-sidebar-up" class="mori-nav-btn" aria-label="返回上一层" title="返回上一层">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M13.5 8.5L10 12l3.5 3.5"/></svg>
+      </button>
+
+      <!-- 上下文区：随界面切换内容 -->
+      <div class="mori-sidebar-ctx">
+        <!-- 首页 / 画布：项目库 + 画布空间 -->
+        <nav class="pill-nav" aria-label="主导航">
+          <span class="pill-nav-dot" aria-hidden="true"></span>
+          <button type="button" class="pill-nav-item" data-home-nav="library">
+            <span class="pill-nav-fill" aria-hidden="true"></span>
+            <span class="pill-nav-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.5a1.8 1.8 0 0 1 1.8-1.8h3.4l1.9 2.2h7.9a1.8 1.8 0 0 1 1.8 1.8v8.4a1.8 1.8 0 0 1-1.8 1.8H5.3a1.8 1.8 0 0 1-1.8-1.8z"/></svg>
+            </span>
+            <span class="pill-nav-label" data-text="项目库"><span>项目库</span></span>
+          </button>
+          <button type="button" class="pill-nav-item" data-home-nav="space">
+            <span class="pill-nav-fill" aria-hidden="true"></span>
+            <span class="pill-nav-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.6" y="3.6" width="7" height="7" rx="1.8"/><rect x="13.4" y="3.6" width="7" height="7" rx="1.8"/><rect x="3.6" y="13.4" width="7" height="7" rx="1.8"/><rect x="13.4" y="13.4" width="7" height="7" rx="1.8"/></svg>
+            </span>
+            <span class="pill-nav-label" data-text="画布空间"><span>画布空间</span></span>
+          </button>
+        </nav>
+
+        <!-- 设置页：设置分类 -->
+        <nav class="mori-set-page-nav">
+          <div class="mori-set-page-head">
+            <h1>配置</h1>
+            <button type="button" class="mori-set-page-close" id="mori-set-page-close" aria-label="返回">×</button>
+          </div>
+          <button type="button" class="mori-set-page-nav-item is-active" data-setpage="general">通用</button>
+          <button type="button" class="mori-set-page-nav-item" data-setpage="account">账号</button>
+          <button type="button" class="mori-set-page-nav-item" data-setpage="workspace">工作区</button>
+          <button type="button" class="mori-set-page-nav-item" data-setpage="api">配置</button>
+          <button type="button" class="mori-set-page-nav-item" data-setpage="about">关于</button>
+          <div id="mori-api-nav-vendors" class="mori-api-nav-vendors" hidden></div>
+        </nav>
+      </div>
+
+      <!-- 常驻：内置 PhotoCraft 图像编辑器（图标 + 名称都用 PhotoCraft 原版） -->
+      <button type="button" id="mori-sidebar-photocraft" class="mori-nav-btn mori-nav-appicon" aria-label="PhotoCraft" title="PhotoCraft">
+        <img src="/icons/photocraft-icon.svg" alt="" draggable="false" />
+      </button>
+
+<!-- 常驻：内置 ComfyUI（直接进软件内，不用再开浏览器） -->
+<button type="button" id="mori-sidebar-comfyui" class="mori-nav-btn mori-nav-appicon" aria-label="ComfyUI" title="ComfyUI">
+<img src="/icons/comfyui-icon.png" alt="" draggable="false" />
+</button>
+
+<!-- 常驻：内置开源浏览器（多标签，默认豆包网页版，右键图片导入画布） -->
+<button type="button" id="mori-sidebar-browser" class="mori-nav-btn mori-nav-appicon" aria-label="豆包网页版" title="豆包网页版">
+<img src="/icons/doubao-icon.png" alt="" draggable="false" />
+</button>
+
+<!-- 常驻：内置浏览器（默认打开豆包网页版，走网页每日免费额度） -->
+<button type="button" id="mori-sidebar-browser" class="mori-nav-btn mori-nav-appicon" aria-label="豆包网页版" title="豆包网页版">
+<img src="/icons/doubao-icon.png" alt="" draggable="false" />
+</button>
+
+      <!-- 常驻：主页 -->
+      <button type="button" id="mori-sidebar-home" class="mori-nav-btn" aria-label="主页" title="回到主页">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5 12 3.8l8.5 6.7"/><path d="M5.8 9.4V20.2h12.4V9.4"/><path d="M9.8 20.2v-5.6h4.4v5.6"/></svg>
+      </button>
+
+      <!-- 常驻：API 配置（点击后左右窗口一起进入子页面） -->
+      <button type="button" id="mori-sidebar-api" class="mori-nav-btn" aria-label="API 配置" title="API 配置">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 18a4.5 4.5 0 0 1-.5-8.97 6 6 0 0 1 11.6 1.2A3.8 3.8 0 0 1 18 18z"/><path d="M10 13.5l2-2 2 2M12 11.5v4"/></svg>
+      </button>
+
+      <!-- 常驻：设置 -->
+      <button type="button" id="mori-sidebar-back" class="mori-nav-btn" aria-label="设置" title="设置">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+    <!-- 工作区面板（点侧栏「工作区」按钮展开：选目录 + 文件缩略图 + Alt 滚轮缩放） -->
+    <div id="mori-workspace-page" class="mori-ws-page" hidden>
+      <div class="mori-ws-head">
+        <button type="button" id="mori-ws-back" class="mori-ws-back" title="返回">‹</button>
+        <span class="mori-ws-title">工作区</span>
+        <button type="button" id="mori-ws-pick" class="mori-ws-pick" title="选择工作区目录">选择…</button>
+      </div>
+      <div id="mori-ws-path" class="mori-ws-path">
+        <button type="button" id="mori-ws-up" class="mori-ws-up" title="上一级" hidden>↑</button>
+        <span id="mori-ws-crumb" class="mori-ws-crumb">未选择工作区</span>
+      </div>
+      <div id="mori-ws-files" class="mori-ws-files"></div>
+    </div>
+</aside>
+
+<!-- 主区：软件内原生画布 + 首页覆盖层（同一页面两视图，无 iframe） -->
+<main id="mori-main">
+  <div id="mori-canvas-mount"></div>
+
+<!-- 内置 ComfyUI：嵌在主区内（与画布/首页同一视图层），打开时盖住主区内容 -->
+<div id="mori-comfy-page" class="mori-cui-page" hidden>
+<!-- ComfyUI 前端代码已复制进项目（public/comfyui），同源 iframe 加载 -->
+<iframe id="mori-cui-frame" class="mori-cui-frame" title="ComfyUI" src="about:blank"></iframe>
+</div>
+
+<!-- 默认页（首页）：覆盖在画布之上，点项目后隐藏 -->
+    <div id="mori-home">
+      <canvas id="mori-dotgrid" aria-hidden="true"></canvas>
+  <canvas id="mori-meteors" aria-hidden="true"></canvas>
+      <div class="mori-home-inner">
+        <!-- 顶部导航 -->
+        <!-- 顶部导航：PillNav 风格胶囊导航（外层 wrap 负责水平居中） -->
+        <!-- 标题 -->
+        <!-- 角色立绘区：可露希尔，左侧偏上，不遮挡输入卡片 -->
+        <header class="mori-home-hero">
+          <canvas id="mori-dot-text" class="mori-dot-text" data-dot-text="开始创作，工作区会自动准备好" role="img" aria-label="开始创作，工作区会自动准备好"></canvas>
+        </header>
+
+        <!-- 输入卡片 -->
+        <section class="mori-input-card">
+          <div class="mori-prompt-wrap">
+            <textarea id="mori-prompt" class="mori-prompt-input" spellcheck="false"></textarea>
+            <!-- 打字占位层：绝对覆盖在 textarea 上，不参与交互 -->
+            <div id="mori-typing-placeholder" class="mori-typing-placeholder" aria-hidden="true"></div>
+          </div>
+
+          <div class="mori-input-tools">
+            <button type="button" class="mori-tool is-icon" aria-label="添加" title="添加">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+            <button type="button" class="mori-tool" title="模型">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>
+              <span id="mori-model-label">Bonsai 2 · 本地</span>
+              <svg class="mori-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <button type="button" class="mori-tool" title="思考等级" id="mori-think-btn">
+              专业
+              <svg class="mori-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <button type="button" class="mori-tool is-icon" aria-label="图片" title="图片">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/></svg>
+            </button>
+            <button type="button" class="mori-tool is-icon" aria-label="文档" title="文档">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>
+            </button>
+            <button type="button" class="mori-tool is-icon" aria-label="列表" title="列表">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>
+            </button>
+
+            <div class="mori-tools-right">              <button type="button" id="mori-send" class="mori-send" aria-label="发送" title="发送（Enter）" disabled>
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 二级标签行 -->
+        <!-- DSH 回复区 -->
+        <section id="mori-dsh-panel" class="mori-dsh-panel" hidden>
+          <div class="mori-dsh-head">
+            <span class="mori-dsh-dot" id="mori-dsh-dot"></span>
+            <span id="mori-dsh-status">DSH</span>
+            <button type="button" class="mori-dsh-close" id="mori-dsh-close" aria-label="关闭">×</button>
+          </div>
+          <div class="mori-dsh-body" id="mori-dsh-body"></div>
+        </section>
+
+        <div class="mori-sub-strip">
+          <button type="button" class="mori-sub-link mori-workspace-btn" id="mori-home-workspace" title="选择工作区">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
+            <span class="mori-workspace-name">默认工作区</span>
+            <svg class="mori-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+
+          <div class="mori-sub-right">
+            <button type="button" class="mori-sub-link" title="请求批准" id="mori-approval-btn" aria-haspopup="menu" aria-expanded="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 12V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M11 11V4.5a1.5 1.5 0 0 1 3 0V11"/><path d="M14 11V6.5a1.5 1.5 0 0 1 3 0V13"/><path d="M8 12v-2a1.5 1.5 0 0 0-3 0v5a7 7 0 0 0 7 7h1a6 6 0 0 0 6-6v-3"/></svg>
+              请求批准
+              <svg class="mori-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+      <!-- ============================================================
+           设置页：点击侧栏设置按钮后，右侧主区切换到本页
+           ============================================================ -->
+      <div id="mori-settings-page" class="mori-settings-page is-hidden">
+        <div class="mori-set-page-body">
+
+          <div class="mori-set-page-content">
+            <div class="mori-set-page-pane is-active" data-setpane="general">
+              <h2>通用设置</h2>
+              <div class="mori-set-row"><div><b>外观</b><small>界面主题</small></div><span>深色</span></div>
+              <div class="mori-set-row"><div><b>语言</b><small>界面显示语言</small></div><span>简体中文</span></div>
+              <div class="mori-set-row"><div><b>字号</b><small>界面文字大小</small></div><span>标准</span></div>
+              <!-- API 配置入口：左侧分类导航已隐藏，从这里进入 -->
+              <button type="button" class="mori-set-row is-jump" data-set-jump="api">
+                <div><b>API 配置</b><small>管理图像生成的厂商与模型</small></div>
+                <span class="mori-set-jump-arrow">›</span>
+              </button>
+            </div>
+            <div class="mori-set-page-pane" data-setpane="account" hidden>
+              <h2>账号</h2>
+              <div class="mori-set-row"><div><b>账号</b><small>当前使用的工作账号</small></div><span>永〔赤橙影业〕</span></div>
+            </div>
+            <div class="mori-set-page-pane" data-setpane="workspace" hidden>
+              <h2>工作区</h2>
+              <div class="mori-set-row"><div><b>当前工作区</b><small>DSH 会话的工作目录</small></div><span class="mori-workspace-name">默认工作区</span></div>
+              <button type="button" class="mori-workspace-btn" id="mori-set-workspace-btn" title="选择工作区">更换工作区</button>
+            </div>
+            <!-- API 设置：厂商列表在左侧导航窗口里，这里只放分类模型 -->
+            <div class="mori-set-page-pane mori-api-pane" data-setpane="api" hidden>
+              <div class="mori-set-pane-head">
+                <button type="button" class="mori-set-back-btn" data-set-jump="general">‹ 返回</button>
+                <h2>API 配置</h2>
+              </div>
+              <div class="mori-api">
+                <section class="mori-api-models">
+                  <div class="mori-api-head">
+                    <div class="mori-api-head-row">
+                      <h2 id="mori-api-title">模型</h2>
+                      <span id="mori-api-count" class="mori-api-count"></span>
+                    </div>
+                    <div id="mori-api-head-actions" class="mori-api-head-actions"></div>
+                  </div>
+                  <!-- 模型目录：手动选择 llama.cpp 扫描哪个文件夹 -->
+                  <div id="mori-api-dirbar" class="mori-api-dirbar" hidden>
+                    <span class="mori-api-dirbar-label">模型目录</span>
+                    <code id="mori-api-dirpath" class="mori-api-dirpath">—</code>
+                    <button type="button" id="mori-api-dirpick" class="mori-api-dirbtn">更换</button>
+                  </div>
+                  <div id="mori-api-groups" class="mori-api-groups"></div>
+                </section>
+              </div>
+              <!-- 添加/编辑厂商表单容器 -->
+              <div id="mori-api-form-host" class="mori-api-form-host" hidden></div>
+            </div>
+            <div class="mori-set-page-pane" data-setpane="about" hidden>
+              <h2>关于</h2>
+              <div class="mori-set-row"><div><b>MORI 工作台</b><small>版本</small></div><span>0.1.0</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================
+           对话页：发送消息后打开的全屏 DSH 对话界面
+           参考 Atelier 的对话布局：顶部栏 / 消息区 / 底部输入区 / 状态条
+           ============================================================ -->
+      <div id="mori-chat" class="mori-chat is-hidden">
+        <!-- 顶部栏 -->
+        <header class="mori-chat-top">
+          <div class="mori-chat-tabs">
+            <button type="button" class="mori-chat-tab is-active" data-chat-tab="dialog">对话</button>
+            <button type="button" class="mori-chat-tab" data-chat-tab="trace">轨迹</button>
+          </div>
+
+          <div class="mori-chat-top-right">
+            <button type="button" class="mori-chat-icon" title="字体">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7V5h16v2"/><path d="M12 5v14"/><path d="M9 19h6"/></svg>
+            </button>
+            <button type="button" class="mori-chat-icon" title="文件">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>
+            </button>
+            <button type="button" class="mori-chat-icon" title="更多">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 12h.01M12 12h.01M18 12h.01"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- 消息区 -->
+        <div class="mori-chat-scroll" id="mori-chat-scroll">
+          <div class="mori-chat-messages" id="mori-chat-messages"></div>
+          <!-- 轨迹面板：与消息区互斥 -->
+          <div class="mori-chat-trace" id="mori-chat-trace" hidden></div>
+        </div>
+
+        <!-- 底部输入区 -->
+        <footer class="mori-chat-bottom">
+          <div class="mori-chat-composer">
+            <textarea id="mori-chat-input" class="mori-chat-input" placeholder="提出后续变更要求" spellcheck="false"></textarea>
+            <div class="mori-chat-tools">
+              <button type="button" class="mori-chat-tool is-icon" title="添加">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              </button>
+              <button type="button" class="mori-chat-tool" title="模型">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>
+                <span id="mori-chat-model">Bonsai 2 · 本地</span>
+                <svg class="mori-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+              </button>
+              <button type="button" class="mori-chat-tool" title="思考等级">
+                专业
+                <svg class="mori-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+              </button>
+              <button type="button" class="mori-chat-tool is-icon" title="图片">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/></svg>
+              </button>
+              <button type="button" class="mori-chat-tool is-icon" title="文档">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>
+              </button>
+              <button type="button" class="mori-chat-tool is-icon" title="列表">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>
+              </button>
+
+              <div class="mori-chat-tools-right">
+                <button type="button" id="mori-chat-send" class="mori-chat-send" title="发送" disabled>
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="mori-chat-statusbar">
+            <!-- 左：工作区 -->
+            <button type="button" class="mori-chat-sublink mori-workspace-btn is-left" id="mori-chat-workspace" title="选择工作区">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
+              <span class="mori-workspace-name">默认工作区</span>
+              <svg class="mori-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+
+            <!-- 中：运行统计（轮/步 · tok/s · token · 缓存 · 上下文） -->
+            <div class="mori-chat-stats" id="mori-chat-stats" hidden></div>
+
+            <!-- 右：审批策略 -->
+            <button type="button" class="mori-chat-sublink is-right" title="请求批准" data-mori-menu="approval">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5.5 12a6.5 6.5 0 0 1 13 0"/><path d="M8 12v5a2 2 0 0 0 2 2h1"/></svg>
+              请求批准
+              <svg class="mori-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+        </footer>
+      </div>
+
+  </main>
+
+  <!-- 画布桥接（画布读取 window.__MORI_WEB__ 等） -->
+
+  <script src="./official/bridge-mock.js"></script>
+  <script type="module" src="./src/canvas/app.ts"></script>
+  <script type="module" src="./src/home.ts"></script>
+  <script type="module" src="./src/resize-grip.ts"></script>
+  <script type="module" src="./src/shell.ts"></script>
+    <!-- 工作区选择弹窗（Win11 文件夹选择器风格） -->
+  <div id="mori-workspace-modal" class="mori-modal is-hidden">
+    <div class="mori-fs-picker">
+      <div class="mori-fs-head">
+        <span class="mori-fs-title">选择工作区文件夹</span>
+        <button type="button" class="mori-fs-close" id="mori-workspace-close" aria-label="关闭">×</button>
+      </div>
+
+      <div class="mori-fs-toolbar">
+        <button type="button" class="mori-fs-navbtn" id="mori-fs-up" title="上一级">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
+        </button>
+        <div class="mori-fs-crumbs" id="mori-fs-crumbs"></div>
+      </div>
+
+      <div class="mori-fs-body">
+        <nav class="mori-fs-side" id="mori-fs-side"></nav>
+        <div class="mori-fs-main">
+          <div class="mori-fs-list" id="mori-fs-list"></div>
+          <div class="mori-fs-empty" id="mori-fs-empty" hidden>这个文件夹是空的</div>
+        </div>
+      </div>
+
+      <div class="mori-fs-foot">
+        <div class="mori-fs-selected">
+          <span class="mori-fs-selected-label">当前位置</span>
+          <span class="mori-fs-selected-path" id="mori-fs-selected"></span>
+        </div>
+        <div class="mori-fs-actions">
+          <button type="button" class="mori-fs-btn" id="mori-workspace-reset">恢复默认</button>
+          <button type="button" class="mori-fs-btn" id="mori-workspace-cancel">取消</button>
+          <button type="button" class="mori-fs-btn is-primary" id="mori-workspace-save">选择此文件夹</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div><!-- /#mori-window -->
+
+<!-- 右下角缩放拖柄。放在 #mori-window 之外，避免被其 clip-path 圆角裁掉。 -->
+<div id="mori-resize-grip" title="拖动调整窗口大小" role="separator" aria-label="调整窗口大小">
+  <svg viewBox="0 0 44 44" aria-hidden="true" focusable="false">
+    <!-- 与圆角转角同心的 1/4 圆弧，但半径更小，嵌在圆角内侧 -->
+    <!-- 起点：(38,6) 水平切线；终点：(6,38) 垂直切线 -->
+    <path d="M 40 16 A 24 24 0 0 1 16 40" />
+  </svg>
+</div>
+
+
+
+
+
+
+</body>
+</html>

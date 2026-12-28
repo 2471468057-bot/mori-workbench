@@ -1,0 +1,314 @@
+/* 无限画布内核 · 极简样式
+ * 只定义画布本体的结构样式；节点视觉暂用中性色，后续按参考图从零重写。
+ */
+
+
+.canvas-viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  /* 与主页 #mori-home 完全一致的底色 */
+  background-color: #050507;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.canvas-viewport:active {
+  cursor: grabbing;
+}
+
+/* 拖放文件时覆盖整个画布的提示层 */
+.canvas-drop-indicator {
+  position: absolute;
+  inset: 12px;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  border: 2px dashed rgba(120, 160, 255, 0.6);
+  border-radius: 14px;
+  background: rgba(40, 50, 80, 0.28);
+  color: #cdd6ff;
+  font: 600 15px "Inter", "Microsoft YaHei", system-ui, sans-serif;
+  letter-spacing: 0.5px;
+  pointer-events: none;
+  animation: drop-in 0.18s ease-out both;
+}
+@keyframes drop-in {
+  from { opacity: 0; transform: scale(0.98); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* 背景层：与主页同款弹簧点阵，铺在最底层 */
+.canvas-bg-dotgrid {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 0;
+  /* 点阵由 dotgrid-spring 在原版 canvas 上绘制（推开/回弹/彩色），
+     这里只负责铺满视口，不设背景图（否则会和 canvas 绘制叠加成双重点阵）。 */
+  pointer-events: none;
+}
+
+
+.canvas-edges,
+.canvas-world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+/* 节点/连线层必须在背景点阵(含点击)之上 */
+.canvas-edges { z-index: 2; }
+.canvas-world { z-index: 3; }
+.canvas-edges {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+/* 扩图模式：隐藏所有连线与端口加号，避免干扰 */
+#mori-canvas-mount.outpaint-mode .canvas-edges,
+#mori-canvas-mount.outpaint-mode .canvas-port-add {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.18s ease;
+}
+
+/* 堆叠终点扇出线：主线分出到每一张成员，视觉更淡，不抢主线 */
+.canvas-edge-path.is-fanout {
+  stroke: rgba(198, 210, 230, 0.3);
+  stroke-width: 1.3;
+}
+.canvas-edge-path.is-fanout:hover {
+  stroke: rgba(198, 210, 230, 0.3);
+}
+
+/* 编组外框：虚线矩形容器（随相机变换） */
+.canvas-group-box {
+  fill: rgba(120, 170, 255, 0.04);
+  stroke: rgba(120, 170, 255, 0.5);
+  stroke-width: 1.5;
+  stroke-dasharray: 8 6;
+  vector-effect: non-scaling-stroke;
+}
+.canvas-edge-path {
+  fill: none;
+  /* 干净的冷灰白，去掉原来的蓝紫色调 */
+  stroke: rgba(198, 210, 230, 0.62);
+  stroke-width: 2;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 3px rgba(180, 200, 235, 0.28));
+}
+/* 新建立的连线：播放一次「从起点生长到终点」动画 */
+.canvas-edge-path.is-new {
+  animation: edge-grow 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes edge-grow {
+  from {
+    stroke-dasharray: 0 2000;
+    opacity: 0;
+  }
+  to {
+    stroke-dasharray: 2000 0;
+    opacity: 1;
+  }
+}
+
+/* 沿路径流动的高光：一小段亮线在连线上面循环游走 */
+.canvas-edge-flow {
+  fill: none;
+  stroke: rgba(224, 238, 255, 0.95);
+  stroke-width: 2;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  /* 短亮段 + 长空白，dashoffset 递减让光点从起点流向终点 */
+  stroke-dasharray: 14 240;
+  filter: drop-shadow(0 0 5px rgba(170, 205, 255, 0.9));
+  animation: edge-flow 2.6s linear infinite;
+  pointer-events: none;
+}
+@keyframes edge-flow {
+  from { stroke-dashoffset: 254; }
+  to { stroke-dashoffset: 0; }
+}
+
+.canvas-edge-path.is-draft {
+  /* 拖拽中的临时线：淡蓝虚线，与成品线区分但不发紫 */
+  stroke: rgba(150, 195, 240, 0.8);
+  stroke-dasharray: 5 4;
+  opacity: 0.85;
+  filter: none;
+  /* 临时线本身也流动，提示正在连接 */
+  animation: edge-draft-flow 0.6s linear infinite;
+}
+@keyframes edge-draft-flow {
+  to { stroke-dashoffset: -18; }
+}
+
+.canvas-world {
+  /* 宽高不限，节点用绝对定位 */
+}
+
+.canvas-port {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #0b0c0e;
+  border: 2px solid #6b7cff;
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: crosshair;
+}
+.canvas-port-out {
+  right: -6px;
+}
+
+.canvas-marquee {
+  position: absolute;
+  display: none;
+  border: 1px solid #6b7cff;
+  background: rgba(107, 124, 255, 0.12);
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* ===== 框选后的浮动操作条（贴在框上方边缘） ===== */
+/*
+ * 连线中点的圆圈按钮：
+ *   · 常态：小小的圆点 + 轻微呼吸动画（提示这里可操作）
+ *   · .is-active：圆圈展开变大，× 淡入
+ * 定位用 left/top 指向中点，靠 margin 把自身中心对上去。
+ */
+.canvas-edge-dot {
+  position: absolute;
+  z-index: 45;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px; /* 圆心对齐连线中点 */
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(190, 210, 245, 0.5);
+  background: rgba(20, 24, 32, 0.9);
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 13px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow: 0 2px 8px -3px rgba(0, 0, 0, 0.8);
+  /* 尺寸/颜色变化都走过渡，展开时才有"张开"的感觉 */
+  transition:
+    width 0.16s cubic-bezier(0.34, 1.42, 0.64, 1),
+    height 0.16s cubic-bezier(0.34, 1.42, 0.64, 1),
+    margin 0.16s cubic-bezier(0.34, 1.42, 0.64, 1),
+    background 0.16s ease,
+    border-color 0.16s ease;
+  animation: edge-dot-breathe 2.4s ease-in-out infinite;
+}
+.canvas-edge-dot[hidden] { display: none !important; }
+/* is-off：没有连线 / 拖拽中 → 整体隐藏（用 class 而不是 hidden 属性，状态更可控） */
+.canvas-edge-dot.is-off { display: none !important; }
+
+/* 圆点常态呼吸：轻微放大缩小，很克制 */
+@keyframes edge-dot-breathe {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+/* 鼠标靠近：圆圈展开成 22px 的 × 按钮 */
+.canvas-edge-dot.is-active {
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  background: rgba(180, 42, 48, 0.95);
+  border-color: rgba(255, 150, 150, 0.7);
+  animation: none;
+  opacity: 1;
+}
+.canvas-edge-dot.is-active:hover {
+  background: #d33;
+}
+.canvas-edge-dot.is-active:active {
+  transform: scale(0.94);
+}
+
+/* × 图标：常态隐藏，展开后淡入 */
+.canvas-edge-dot-x {
+  opacity: 0;
+  transition: opacity 0.14s ease 0.04s;
+}
+.canvas-edge-dot.is-active .canvas-edge-dot-x {
+  opacity: 1;
+}
+
+/* 拖拽卡片吸附对齐时的参考线（世界坐标，随相机缩放；用 non-scaling-stroke 保持细） */
+.canvas-align-guide {
+  stroke: #7dd3fc;
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+.marquee-actions {
+  position: absolute;
+  z-index: 40;
+  width: max-content;
+  max-width: calc(100% - 8px);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  /* 底色本来就 94% 不透明，backdrop-filter 几乎看不出效果，
+     却会持续重算模糊 → 去掉，改实底。 */
+  background: rgba(28, 30, 38, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255,255,255,0.07);
+  animation: ma-in 0.2s cubic-bezier(0.34, 1.5, 0.64, 1) both;
+  font-family: "Inter", "Microsoft YaHei", system-ui, sans-serif;
+}
+.marquee-actions[hidden] { display: none !important; }
+@keyframes ma-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.ma-group, .ma-empty {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ma-group[hidden], .ma-empty[hidden] { display: none !important; }
+.ma-count {
+  padding: 0 6px 0 8px;
+  font-size: 11px;
+  color: rgba(230, 231, 238, 0.6);
+  white-space: nowrap;
+}
+.ma-btn {
+  height: 26px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(235, 238, 248, 0.8);
+  font: 500 11.5px "Inter", "Microsoft YaHei", system-ui, sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+.ma-btn:hover { background: rgba(255, 255, 255, 0.16); color: #fff; transform: translateY(-1px); }
+.ma-btn:active { transform: scale(0.96); }
+.ma-btn-primary {
+  background: #eef2ff;
+  color: #14161c;
+  font-weight: 600;
+}
+.ma-btn-primary:hover { background: #fff; color: #14161c; }

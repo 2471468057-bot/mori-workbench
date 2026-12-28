@@ -1,0 +1,157 @@
+/* ============================================================
+   视频「选取静帧」面板
+   ============================================================
+   盖在画布上的居中弹层：视频预览 + 时间轴 + 取帧按钮。
+   ============================================================ */
+
+.fp-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 400;
+  display: grid;
+  place-items: center;
+  background: rgba(6, 8, 12, 0.62);
+  backdrop-filter: blur(2px);
+}
+.fp-backdrop[hidden] {
+  display: none !important;
+}
+
+.fp-panel {
+  width: min(720px, calc(100% - 64px));
+  background: #16181f;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  box-shadow: 0 24px 64px -20px rgba(0, 0, 0, 0.9);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.fp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.fp-title {
+  color: #eef2fb;
+  font: 600 14px "Inter", "Microsoft YaHei", system-ui, sans-serif;
+}
+.fp-close {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(235, 240, 250, 0.75);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+.fp-close:hover {
+  background: rgba(255, 255, 255, 0.13);
+  color: #fff;
+}
+
+.fp-stage {
+  background: #000;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+}
+.fp-video {
+  width: 100%;
+  max-height: 52vh;
+  display: block;
+  object-fit: contain;
+  background: #000;
+}
+
+.fp-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px 6px;
+}
+.fp-play {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: #dfe6f5;
+  cursor: pointer;
+  font-size: 11px;
+  line-height: 1;
+  transition: background 0.16s ease;
+}
+.fp-play:hover {
+  background: rgba(255, 255, 255, 0.13);
+}
+
+/* 时间轴滑块 */
+.fp-range {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 4px;
+  -webkit-appearance: none;
+  appearance: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  outline: none;
+  cursor: pointer;
+}
+.fp-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #9dc0ff;
+  border: 2px solid #1a1d26;
+  box-shadow: 0 0 8px rgba(140, 180, 255, 0.7);
+  cursor: grab;
+}
+.fp-range::-webkit-slider-thumb:active {
+  cursor: grabbing;
+}
+.fp-time {
+  flex: 0 0 auto;
+  min-width: 52px;
+  text-align: right;
+  color: rgba(200, 212, 235, 0.7);
+  font: 500 11.5px "Cascadia Code", "Consolas", ui-monospace, monospace;
+}
+
+.fp-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 10px 16px 16px;
+}
+.fp-btn {
+  height: 32px;
+  padding: 0 18px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(235, 240, 250, 0.85);
+  font: 500 12.5px "Inter", "Microsoft YaHei", system-ui, sans-serif;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+.fp-btn:hover {
+  background: rgba(255, 255, 255, 0.13);
+}
+.fp-btn-primary {
+  background: rgba(138, 175, 255, 0.22);
+  border-color: rgba(150, 190, 255, 0.42);
+  color: #e8f0ff;
+}
+.fp-btn-primary:hover {
+  background: rgba(138, 175, 255, 0.36);
+}

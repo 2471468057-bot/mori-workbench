@@ -1,0 +1,190 @@
+/* MORI canvas engine UI (loaded after mori-clean-shell.css; scoped to #mori-canvas-mount). */
+#mori-canvas-mount {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.mori-canvas-root {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  color: #e9edf5;
+  font: 12px/1.5 "Microsoft YaHei", system-ui, "Segoe UI", sans-serif;
+}
+
+/* ---------------- toolbar ---------------- */
+.mori-canvas-toolbar {
+  position: absolute;
+  top: 44px;
+  left: 10px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(20, 23, 30, .92);
+  border: 1px solid rgba(255, 255, 255, .12);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .45);
+  max-width: calc(100% - 20px);
+}
+.mori-canvas-toolbar label {
+  color: rgba(233, 237, 245, .62);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.mori-input {
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, .14);
+  background: rgba(255, 255, 255, .06);
+  color: #e9edf5;
+  font-size: 12px;
+  outline: none;
+}
+.mori-input:focus { border-color: rgba(255, 224, 0, .55); }
+.mori-input--room { width: 128px; }
+.mori-input--ws { width: 168px; }
+.mori-select {
+  height: 26px;
+  padding: 0 6px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, .14);
+  background: rgba(255, 255, 255, .06);
+  color: #e9edf5;
+  font-size: 12px;
+  outline: none;
+}
+.mori-btn {
+  height: 26px;
+  padding: 0 12px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, .16);
+  background: rgba(255, 255, 255, .08);
+  color: #e9edf5;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background .15s ease;
+}
+.mori-btn:hover { background: rgba(255, 255, 255, .16); }
+.mori-btn--primary {
+  background: rgba(255, 224, 0, .16);
+  border-color: rgba(255, 224, 0, .42);
+  color: #ffe000;
+}
+.mori-btn--primary:hover { background: rgba(255, 224, 0, .26); }
+.mori-btn:disabled { opacity: .5; cursor: default; }
+.mori-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: #7a8593;
+}
+.mori-dot[data-state="connected"] { background: #3ddc84; box-shadow: 0 0 6px rgba(61, 220, 132, .7); }
+.mori-dot[data-state="error"] { background: #ff7a7a; }
+.mori-status { color: rgba(233, 237, 245, .55); font-size: 11px; white-space: nowrap; }
+
+/* ---------------- flow ---------------- */
+.mori-canvas-flow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(1200px 800px at 72% 18%, rgba(64, 84, 128, .16), transparent 60%),
+    radial-gradient(900px 700px at 22% 88%, rgba(40, 60, 90, .13), transparent 55%);
+}
+.mori-canvas-flow .react-flow__pane { cursor: grab; }
+
+/* ---------------- nodes ---------------- */
+.mori-node {
+  width: 320px;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(24, 27, 35, .96);
+  border: 1px solid rgba(255, 255, 255, .12);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .45);
+}
+.mori-node.is-selected {
+  border-color: rgba(255, 224, 0, .55);
+  box-shadow: 0 0 0 1px rgba(255, 224, 0, .35), 0 12px 32px rgba(0, 0, 0, .45);
+}
+.mori-node-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 8px;
+}
+.mori-node-title { font-size: 13px; font-weight: 600; }
+.mori-node-tag {
+  font-size: 10px; padding: 1px 7px; border-radius: 6px;
+  background: rgba(255, 255, 255, .09); color: rgba(233, 237, 245, .7);
+}
+.mori-field { display: flex; flex-direction: column; gap: 4px; margin: 6px 0; }
+.mori-field > span { font-size: 11px; color: rgba(233, 237, 245, .6); }
+.mori-field input, .mori-field textarea {
+  width: 100%; box-sizing: border-box;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, .14);
+  background: rgba(255, 255, 255, .05);
+  color: #e9edf5; font-size: 12px; padding: 6px 8px; outline: none;
+  font-family: inherit;
+  resize: vertical;
+}
+.mori-field input:focus, .mori-field textarea:focus { border-color: rgba(255, 224, 0, .5); }
+.mori-field--half { flex: 1; }
+.mori-row { display: flex; gap: 8px; }
+.mori-wf { margin: 6px 0; }
+.mori-wf summary { font-size: 11px; color: rgba(233, 237, 245, .6); cursor: pointer; }
+.mori-wf textarea { margin-top: 6px; }
+.mori-node-btn { width: 100%; margin-top: 6px; }
+.mori-node-status {
+  margin-top: 6px; font-size: 11px;
+  color: rgba(233, 237, 245, .7);
+  word-break: break-all;
+}
+.mori-node-img {
+  display: block; width: 100%; margin-top: 8px;
+  border-radius: 8px; border: 1px solid rgba(255, 255, 255, .12);
+}
+
+/* ---------------- presence cursors ---------------- */
+.mori-remote-cursor {
+  position: absolute;
+  width: 0; height: 0;
+  border-left: 2px solid currentColor;
+  pointer-events: none;
+  z-index: 40;
+}
+.mori-remote-name {
+  position: absolute;
+  left: 4px; top: -4px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-size: 10px;
+  line-height: 15px;
+  white-space: nowrap;
+  color: #0c0e12;
+  font-weight: 600;
+}
+
+/* React Flow dark tweaks */
+.mori-canvas-flow .react-flow__minimap {
+  background: rgba(16, 18, 24, .9);
+  border: 1px solid rgba(255, 255, 255, .1);
+  border-radius: 8px;
+}
+.mori-canvas-flow .react-flow__controls {
+  background: rgba(20, 23, 30, .9);
+  border: 1px solid rgba(255, 255, 255, .1);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.mori-canvas-flow .react-flow__controls-button {
+  background: transparent;
+  color: #e9edf5;
+  border-bottom: 1px solid rgba(255, 255, 255, .08);
+}
+.mori-canvas-flow .react-flow__controls-button:hover {
+  background: rgba(255, 255, 255, .08);
+}
+.mori-canvas-flow .react-flow__controls-button svg { fill: #e9edf5; }

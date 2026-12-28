@@ -1,0 +1,66 @@
+/* ============================================================
+   内置 PhotoCraft 编辑器面板
+   ------------------------------------------------------------
+   与内置 ComfyUI 完全同一套方式：
+     · 官方前端代码放在 public/photocraft/，可直接修改；
+     · 同源 iframe 加载 /photocraft/index.html，铺满右边主区；
+     · 左窗保持 MORI 原样，不做任何收窄、搬迁或覆盖。
+   进出动画由 photocraft-panel.ts 用 Web Animations 播放，
+   这里不要写 animation（两套动画会打架）。
+   ============================================================ */
+
+.pc-panel {
+  position: absolute;
+  inset: 0;
+  z-index: 500;
+  background: #262626;
+  border-radius: var(--mori-panel-radius, 26px);
+  overflow: hidden;
+}
+.pc-panel[hidden] { display: none !important; }
+
+/* 定死互斥：非 PhotoCraft 状态下，编辑器面板与 iframe 绝不透出 */
+body:not(.photocraft-tool-rail-open) .pc-panel,
+body:not(.photocraft-tool-rail-open) .pc-frame {
+  display: none !important;
+  visibility: hidden !important;
+}
+
+/* 进入图片编辑器：左窗宽度与 ComfyUI 侧栏一致（7% 单列图标栏） */
+body.photocraft-tool-rail-open {
+  --mori-sidebar-w: 7% !important;
+}
+
+/* 编辑器本体：铺满右窗 */
+.pc-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  background: #262626;
+}
+
+/* 回填提示浮层 */
+.pc-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 26px;
+  z-index: 2;
+  transform: translate(-50%, 8px);
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: rgba(20, 23, 31, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #eaf2ff;
+  font: 500 12px "Inter", "Microsoft YaHei", system-ui, sans-serif;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pc-toast[hidden] { display: none !important; }
+.pc-toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}

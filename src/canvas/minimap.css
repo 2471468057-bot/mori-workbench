@@ -1,0 +1,54 @@
+/* 画布小地图（右下角悬浮缩略窗）：外层只负责定位，不做视觉底框 */
+.minimap {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 60;
+  cursor: grab;
+  user-select: none;
+}
+.minimap:hover {
+  z-index: 61;
+}
+.minimap.is-dragging {
+  cursor: grabbing;
+}
+/* 缩略图本体：自己带背景/边框，和下面的控制行分开 */
+.minimap-canvas {
+  display: block;
+  border-radius: 8px;
+  /* 去掉 backdrop-filter：小地图背后是画布（生成卡的海浪一直在动），
+     毛玻璃会每帧重算模糊。底色加深到 0.82，观感几乎一致。 */
+  background: rgba(14, 18, 26, 0.82);
+  border: 1px solid rgba(150, 185, 255, 0.18);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.42);
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+.minimap:hover .minimap-canvas {
+  border-color: rgba(170, 200, 255, 0.36);
+  background: rgba(18, 24, 34, 0.8);
+}
+.minimap.is-dragging .minimap-canvas {
+  border-color: rgba(190, 216, 255, 0.55);
+}
+
+/* 底部一行（缩略图外面）：倍率居中 */
+.minimap-bottom {
+  position: relative;
+  height: 18px;
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+/* 放大倍率标签：居中，独立小胶囊 */
+.minimap-zoom {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: rgba(8, 12, 20, 0.82);
+  border: 1px solid rgba(150, 185, 255, 0.14);
+  color: rgba(207, 224, 255, 0.92);
+  font: 600 9px "Inter", system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+}

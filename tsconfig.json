@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"]
+  },
+  "include": ["src"],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "src/vendor/metal-fx/src/*.tsx",
+    "src/vendor/metal-fx/src/index.ts",
+    "src/vendor/metal-fx/src/types.ts",
+    "src/vendor/metal-fx/src/useMetalBend.ts",
+    "src/vendor/metal-fx/src/useMetalTextReflection.ts"
+  ]
+}

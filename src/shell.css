@@ -1,0 +1,484 @@
+:root{--mori-surface: rgba(24, 23, 26, .94);--mori-border: rgba(255, 255, 255, .09);--mori-text: #e6e7ee;--mori-text-dim: rgba(230, 231, 238, .55);--mori-sidebar-w: 7%; --mori-sidebar-w-chat: 7%;--mori-sidebar-w-canvas: 7%;--mori-window-radius: 36px;--mori-panel-radius: 26px;--mori-gap: 10px}
+:root,html,body{margin:0!important;padding:0!important;width:100%;height:100%;background:transparent!important;background-color:transparent!important;overflow:hidden!important;color:var(--mori-text);font-family:Microsoft YaHei,system-ui,Segoe UI,sans-serif;-webkit-font-smoothing:antialiased;color-scheme:normal}
+:root,html,body{background:transparent!important;background-color:transparent!important}
+/* ComfyUI 侧栏镜像按钮（comfy-sidebar-mirror.ts 注入到 #mori-sidebar） */
+  .mori-comfy-sidebar-mirror,.mori-photocraft-sidebar-mirror{position:absolute;top:50%;left:50%;display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;max-height:calc(100% - 36px);padding:4px 0;box-sizing:border-box;min-height:0;overflow:hidden;opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,calc(-50% - 8px));transition:opacity .22s ease,transform .22s ease,visibility 0s linear .22s}
+  body.is-comfy-open .mori-comfy-sidebar-mirror{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,-50%);transition:opacity .22s ease .12s,transform .22s cubic-bezier(.22,1,.36,1) .12s,visibility 0s}
+  /* 软件打开时隐藏原侧栏导航，绝不混排 */
+  body.is-comfy-open #mori-sidebar > .mori-sidebar-foot{display:none!important}
+/* ComfyUI 打开时：隐藏侧栏原有内容，只留镜像容器与左侧子页面 */
+  /* 仅当 ComfyUI 镜像容器确实存在时才隐藏原侧栏，避免容器被删后侧栏全空 */
+  body.is-comfy-open #mori-sidebar:has(.mori-comfy-sidebar-mirror) > :not(.mori-comfy-sidebar-mirror):not(.mori-left-subpage){display:none!important}
+.mori-comfy-mirror-title{font-size:calc(10px * var(--mori-ui-scale,1));color:rgba(190,200,218,.55);padding:2px 0 4px;letter-spacing:.02em;flex:0 0 auto}
+.mori-comfy-mirror-list{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding:2px 0;scrollbar-width:none}
+.mori-comfy-mirror-list::-webkit-scrollbar{width:3px;display:block}
+.mori-comfy-mirror-list::-webkit-scrollbar-button{display:none}
+.mori-comfy-mirror-list::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:99px}
+.mori-comfy-mirror-list::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.22)}
+.mori-comfy-mirror-list::-webkit-scrollbar-track{background:transparent}
+.mori-comfy-mirror-logo{display:grid;place-items:center;width:40px;height:40px;flex:0 0 auto;border:1px solid transparent;border-radius:10px;background:transparent;cursor:pointer;transition:background .16s ease,border-color .16s ease}
+.mori-comfy-mirror-logo:hover{background:rgba(255,255,255,.1);border-color:var(--mori-border)}
+.mori-comfy-mirror-logo img{width:26px;height:26px;object-fit:contain;display:block}
+.mori-comfy-mirror-btn{display:grid;place-items:center;width:40px;height:40px;flex:0 0 auto;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--mori-text-dim);cursor:pointer;transition:background .16s ease,color .16s ease,border-color .16s ease}
+.mori-comfy-mirror-btn:hover{background:rgba(255,255,255,.1);color:#fff;border-color:var(--mori-border)}
+.mori-comfy-mirror-btn i,.mori-comfy-mirror-btn svg{width:19px;height:19px;display:block}
+.mori-comfy-mirror-home{display:grid;place-items:center;width:40px;height:40px;flex:0 0 auto;margin-top:auto;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--mori-text-dim);cursor:pointer;transition:background .16s ease,color .16s ease,border-color .16s ease}
+.mori-comfy-mirror-home:hover{background:rgba(255,255,255,.1);color:#fff;border-color:var(--mori-border)}
+.mori-comfy-mirror-home svg{width:19px;height:19px;display:block}
+
+#mori-window{
+  position:fixed;top:1px;right:1px;bottom:1px;left:1px;
+  width:calc(100vw - 2px);height:calc(100vh - 2px);
+  border-radius:var(--mori-window-radius);
+  overflow:hidden;
+  clip-path:inset(0 0 0 0 round var(--mori-window-radius));
+  background:transparent;
+  isolation:isolate;
+  /*
+   * 玻璃外壳的描边只做在窗口内侧，不向外发光：
+   * 外发光（drop-shadow）会在圆角外侧糊一层白边，把玻璃层的边界吃掉。
+   */
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,0.14),
+    inset 0 1px 0 rgba(255,255,255,0.28);
+}
+#mori-glass{position:absolute;top:0;right:0;bottom:0;left:0;z-index:0;pointer-events:none;border-radius:var(--mori-window-radius);
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.02) 12%, transparent 30%),
+    linear-gradient(152deg,#ffffff0d,#ffffff03 34%,#00000038),
+    #141319db;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.18);}
+#mori-glass-sheen{position:absolute;top:0;right:0;bottom:0;left:0;z-index:1;pointer-events:none;border-radius:var(--mori-window-radius);background:radial-gradient(120% 80% at 12% -8%,rgba(255,255,255,.07),transparent 58%)}
+#mori-drag-bar{
+  position:absolute;
+  top:0;
+  left:0;
+  /* 右侧让出窗口按钮区（按钮 top:22 right:26，宽约 120px） */
+  right:170px;
+  height:28px;
+  z-index:1000;
+  background:transparent;
+}
+#mori-sidebar{position:absolute;top:var(--mori-gap);left:var(--mori-gap);bottom:var(--mori-gap);z-index:4;width:var(--mori-sidebar-w);box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 0;border-radius:var(--mori-panel-radius);align-items:stretch;background:linear-gradient(158deg,#ffffff29,#ffffff0e 22%,#ffffff05 48%,#00000029),#1c1b2270;opacity:0;visibility:hidden;transform:translate(calc(var(--mori-sidebar-w) + 13px)) scale(.93);transform-origin:right center;border:1px solid transparent;box-shadow:none;will-change:transform,opacity;transition:transform .52s cubic-bezier(.25,1.25,.5,1),width .52s cubic-bezier(.25,1.25,.5,1) .04s,opacity .34s ease .12s,border-color .2s ease,visibility 0s linear .52s}
+#mori-sidebar.is-open{opacity:1;visibility:visible;transform:translate(0) scale(1);border-radius:var(--mori-panel-radius);border-color:#ffffff24;box-shadow:0 18px 44px -14px #000000b8,0 4px 14px -6px #00000075,inset 0 1px #ffffff4d,inset 0 0 26px #ffffff0d,inset 0 -1px #ffffff14;transition:transform .52s cubic-bezier(.25,1.25,.5,1),width .52s cubic-bezier(.25,1.25,.5,1) .04s,opacity .22s cubic-bezier(.33,1,.68,1),border-color .2s ease,visibility 0s}
+#mori-sidebar:before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;z-index:0;pointer-events:none;border-radius:inherit;background:radial-gradient(120% 76% at 20% -10%,rgba(255,255,255,.16),transparent 56%),radial-gradient(84% 58% at 82% 108%,rgba(255,255,255,.06),transparent 62%);opacity:.85}
+#mori-sidebar:after{content:"";position:absolute;top:-30%;right:-30%;bottom:-30%;left:-30%;z-index:0;pointer-events:none;border-radius:inherit;opacity:.28;background:linear-gradient(108deg,transparent 40%,rgba(255,255,255,.1) 47%,rgba(255,255,255,.24) 50%,rgba(255,255,255,.1) 53%,transparent 60%);opacity:.22}
+#mori-sidebar:after{opacity:.14}
+#mori-sidebar-avatar{position:relative;z-index:1;flex:0 0 auto;width:40px;height:40px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:#ffffff14;border:1px solid var(--mori-border);overflow:hidden}
+.mori-avatar-fallback{font-size: calc(15px * var(--mori-ui-scale, 1));font-weight:600;color:var(--mori-text-dim)}
+#mori-sidebar-nav{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:1px;flex:0 0 auto;width:100%;min-width:0;padding:4px 0 8px;border-bottom:1px solid rgba(255,255,255,.06)}
+.mori-nav-btn{flex:0 0 auto;width:40px;height:40px;display:grid;place-items:center;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--mori-text-dim);cursor:pointer;transition:background .16s ease,color .16s ease,border-color .16s ease,scale .16s ease}
+.mori-nav-btn svg{width: calc(19px * var(--mori-ui-scale, 1));height: calc(19px * var(--mori-ui-scale, 1))}
+.mori-nav-btn:hover{background:#ffffff14;border-color:var(--mori-border);color:var(--mori-text);scale:1.04}
+.mori-nav-btn:active{scale:.96}
+#mori-sidebar-back{position:relative;z-index:1;flex:0 0 auto;width:40px;height:40px;display:grid;place-items:center;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--mori-text-dim);cursor:pointer;transition:background .16s ease,color .16s ease,border-color .16s ease}
+#mori-sidebar-back svg{width: calc(18px * var(--mori-ui-scale, 1));height: calc(18px * var(--mori-ui-scale, 1))}
+#mori-sidebar-back:hover{background:#ffffff14;border-color:var(--mori-border);color:var(--mori-text)}
+#mori-main{position:absolute;top:var(--mori-gap);right:var(--mori-gap);bottom:var(--mori-gap);left:var(--mori-gap);z-index:5;border-radius:var(--mori-panel-radius);overflow:hidden;background:#12151d;border:1px solid var(--mori-border);box-shadow:0 8px 24px -12px #0000008c;transition:left .52s cubic-bezier(.25,1.25,.5,1) .04s,box-shadow .3s ease}
+#mori-window.sidebar-open #mori-main{left:calc(var(--mori-gap) + var(--mori-sidebar-w) + 13px);box-shadow:0 8px 24px -12px #0000008c;transition:left .52s cubic-bezier(.25,1.25,.5,1) .04s,box-shadow .3s ease}
+#mori-canvas-mount{position:absolute;top:0;right:0;bottom:0;left:0}
+#mori-ai-canvas-frame{display:block;width:100%;height:100%;border:0;background:#12151d}
+#mori-dev-hint{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;background:#12151d;color:var(--mori-text-dim);font-size: calc(14px * var(--mori-ui-scale, 1));line-height:1.6}
+#mori-dev-hint strong{color:var(--mori-text);font-weight:600}
+/* 侧栏列表 */
+.mori-sidebar-history { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
+.mori-history-title { padding: 0 4px; font-size: calc(10.5px * var(--mori-ui-scale, 1)); letter-spacing: 0.06em; color: rgba(236,236,238,0.38); text-transform: uppercase; text-align: center; flex: 0 0 auto; }
+.mori-history-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
+.mori-history-empty { padding: 8px 4px; font-size: calc(11.5px * var(--mori-ui-scale, 1)); color: rgba(236,236,238,0.3); text-align: center; }
+.mori-history-item { position: relative; display: flex; align-items: center; gap: 4px; width: 100%; padding: 6px 8px; border: 0; border-radius: 8px; background: transparent; color: rgba(236,236,238,0.62); font: inherit; font-size: calc(11.5px * var(--mori-ui-scale, 1)); text-align: left; cursor: pointer; transition: background 0.15s ease, color 0.15s ease; }
+.mori-history-item:hover { background: rgba(255,255,255,0.07); color: #fff; }
+.mori-history-item-title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mori-history-item-del { flex: 0 0 auto; width: 14px; text-align: center; color: rgba(236,236,238,0.28); font-size: calc(13px * var(--mori-ui-scale, 1)); line-height: 1; opacity: 0; transition: opacity 0.15s ease, color 0.15s ease; }
+.mori-history-item:hover .mori-history-item-del { opacity: 1; }
+.mori-history-item-del:hover { color: #ff6b6b; }
+.mori-sidebar-foot { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: 6px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06); }
+.mori-nav-btn.is-primary { background: rgba(255,255,255,0.12); color: #fff; }
+.mori-nav-btn.is-primary:hover { background: rgba(255,255,255,0.2); }
+
+/* 界面自适应 */
+body[data-surface="chat"] { --mori-sidebar-w: var(--mori-sidebar-w-chat); }
+body[data-surface="chat"] #mori-sidebar { padding: 16px 12px; background: linear-gradient(158deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 40%, rgba(0,0,0,0.3) 100%), rgba(22,22,26,0.96); }
+body[data-surface="chat"] .mori-history-item { padding: 8px 10px; font-size: calc(12.5px * var(--mori-ui-scale, 1)); }
+body[data-surface="chat"] .mori-history-title { font-size: calc(11px * var(--mori-ui-scale, 1)); padding: 0 6px; text-align: center; }
+body[data-surface="chat"] #mori-main { left: calc(var(--mori-gap) + var(--mori-sidebar-w) + 13px); transition: left 0.52s cubic-bezier(0.25,1.25,0.5,1) 0.04s, box-shadow 0.3s ease; }
+
+/* 无限画布：左侧栏宽度 = 窗口宽度的 1/9 */
+body[data-surface="canvas"] { --mori-sidebar-w: var(--mori-sidebar-w-canvas); }
+/* 点 Agent：侧栏从 1/9 扩到 3/7，画布自动让位（main 的 left 跟随该变量） */
+body[data-surface="canvas"].canvas-agent-open { --mori-sidebar-w: 42.857%; }
+body[data-surface="canvas"] #mori-sidebar { padding: 12px 6px; }
+
+/* DSH 原版侧栏 UI */
+.mori-sidebar-brand { flex: 0 0 auto; padding: 2px 0 8px; }
+.mori-brand-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 4px 8px;
+  color: #fff;
+}
+.mori-brand-mark svg { width: 16px; height: 16px; }
+.mori-brand-text { font-size: calc(12px * var(--mori-ui-scale, 1)); font-weight: 500; letter-spacing: -0.01em; white-space: nowrap; }
+.mori-brand-text b { display: inline-block; margin-left: 3px; padding: 1px 4px; border-radius: 3px; background: rgba(255,255,255,0.14); font-size: calc(8.5px * var(--mori-ui-scale, 1)); font-weight: 700; letter-spacing: 0.06em; vertical-align: 1px; }
+.mori-new-session { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; height: 30px; box-sizing: border-box; border: 1px solid rgba(255,255,255,0.12); border-radius: 9px; background: rgba(255,255,255,0.045); color: rgba(236,236,238,0.9); font: inherit; font-size: calc(11.5px * var(--mori-ui-scale, 1)); cursor: pointer; transition: background 0.15s ease, border-color 0.15s ease; }
+.mori-new-session:hover { background: rgba(255,255,255,0.09); border-color: rgba(255,255,255,0.2); }
+.mori-new-session svg { width: 13px; height: 13px; }
+.mori-sidebar-nav { flex: 0 0 auto; display: flex; flex-direction: column; gap: 1px; padding: 4px 0 8px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+.mori-side-nav-item { display: flex; align-items: center; gap: 8px; width: 100%; height: 28px; box-sizing: border-box; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: rgba(236,236,238,0.62); font: inherit; font-size: calc(11.5px * var(--mori-ui-scale, 1)); text-align: left; cursor: pointer; transition: background 0.14s ease, color 0.14s ease; }
+.mori-side-nav-item:hover { background: rgba(255,255,255,0.07); color: #fff; }
+.mori-side-nav-item svg { width: 13px; height: 13px; flex: 0 0 13px; }
+.mori-history-head { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 2px 4px 4px; flex: 0 0 auto; }
+.mori-history-head .mori-history-title { text-align: left; }
+.mori-history-actions { display: flex; align-items: center; gap: 2px; }
+.mori-history-act { display: grid; place-items: center; width: 20px; height: 20px; border: 0; border-radius: 5px; background: transparent; color: rgba(236,236,238,0.38); cursor: pointer; }
+.mori-history-act:hover { background: rgba(255,255,255,0.08); color: #fff; }
+.mori-history-act svg { width: 12px; height: 12px; }
+
+/* 设置面板 */
+.mori-account-card { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+
+/* 液体玻璃滚动条 */
+:root { scrollbar-width: thin; scrollbar-color: rgba(236,236,238,0.2) transparent; }
+
+/* 窗口最小化/关闭按钮：全局固定在所有页面同一位置（顶栏右端内，垂直居中于 38px 顶栏） */
+#mori-winbtns{position:absolute;top:calc(var(--mori-gap) + (38px - 30px) / 2);right:calc(var(--mori-gap) + 8px);z-index:1001;display:flex;align-items:center;gap:9px}
+#mori-winbtns button{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--mori-border);background:#ffffff0d;color:var(--mori-text-dim);cursor:pointer;transition:background .16s ease,color .16s ease,border-color .16s ease}
+#mori-winbtns button svg{width: calc(15px * var(--mori-ui-scale, 1));height: calc(15px * var(--mori-ui-scale, 1))}
+#mori-winbtns button:hover{background:#ffffff1f;color:var(--mori-text);border-color:#ffffff2e}
+#mori-winbtns button[data-mori-win=close]:hover{background:#e81123d9;border-color:#e81123e6;color:#fff}
+.mori-chat-scroll, .mori-panel-list, .mori-dsh-body, .mori-history-list, body, html { scrollbar-width: thin; scrollbar-color: rgba(236,236,238,0.2) transparent; }
+.mori-chat-scroll::-webkit-scrollbar, .mori-panel-list::-webkit-scrollbar, .mori-dsh-body::-webkit-scrollbar, .mori-history-list::-webkit-scrollbar, body::-webkit-scrollbar, html::-webkit-scrollbar { width: 9px; height: 9px; }
+.mori-chat-scroll::-webkit-scrollbar-track, .mori-panel-list::-webkit-scrollbar-track, .mori-dsh-body::-webkit-scrollbar-track, .mori-history-list::-webkit-scrollbar-track, body::-webkit-scrollbar-track, html::-webkit-scrollbar-track { background: transparent; }
+.mori-chat-scroll::-webkit-scrollbar-thumb, .mori-panel-list::-webkit-scrollbar-thumb, .mori-dsh-body::-webkit-scrollbar-thumb, .mori-history-list::-webkit-scrollbar-thumb, body::-webkit-scrollbar-thumb, html::-webkit-scrollbar-thumb { background: linear-gradient(180deg, rgba(255,255,255,0.30) 0%, rgba(255,255,255,0.14) 45%, rgba(255,255,255,0.08) 100%); border: 1px solid rgba(255,255,255,0.12); border-radius: 999px; background-clip: padding-box; min-height: 28px; }
+.mori-chat-scroll::-webkit-scrollbar-thumb:hover, .mori-panel-list::-webkit-scrollbar-thumb:hover, .mori-dsh-body::-webkit-scrollbar-thumb:hover, .mori-history-list::-webkit-scrollbar-thumb:hover, body::-webkit-scrollbar-thumb:hover, html::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, rgba(255,255,255,0.46) 0%, rgba(255,255,255,0.24) 46%, rgba(255,255,255,0.16) 100%); border-color: rgba(255,255,255,0.22); }
+.mori-chat-scroll::-webkit-scrollbar-thumb:active, .mori-panel-list::-webkit-scrollbar-thumb:active, .mori-dsh-body::-webkit-scrollbar-thumb:active, .mori-history-list::-webkit-scrollbar-thumb:active, body::-webkit-scrollbar-thumb:active, html::-webkit-scrollbar-thumb:active { background: linear-gradient(180deg, rgba(159,198,255,0.60) 0%, rgba(159,198,255,0.34) 50%, rgba(159,198,255,0.22) 100%); border-color: rgba(159,198,255,0.4); }
+.mori-chat-scroll::-webkit-scrollbar-button, .mori-panel-list::-webkit-scrollbar-button, .mori-dsh-body::-webkit-scrollbar-button, .mori-history-list::-webkit-scrollbar-button, body::-webkit-scrollbar-button, html::-webkit-scrollbar-button { display: none; width: 0; height: 0; background: transparent; }
+.mori-chat-scroll::-webkit-scrollbar-corner, .mori-panel-list::-webkit-scrollbar-corner, .mori-dsh-body::-webkit-scrollbar-corner, .mori-history-list::-webkit-scrollbar-corner, body::-webkit-scrollbar-corner, html::-webkit-scrollbar-corner { background: transparent; }
+
+/* 通用弹窗 */
+
+/* ============================================================
+   工作区选择弹窗（唯一保留的模态框）
+   ============================================================ */
+.mori-modal {
+  position: absolute;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border-radius: inherit;
+  overflow: hidden;
+  opacity: 1;
+  visibility: visible;
+  /* 只过渡 opacity：backdrop-filter 参与过渡会在中间帧突变，看起来像闪一下 */
+  transition:
+    opacity 0.26s cubic-bezier(0.4, 0, 0.2, 1),
+    visibility 0s linear 0s;
+}
+.mori-modal.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  /* visibility 必须延迟到 opacity 结束后，否则退场到一半元素就消失 */
+  transition:
+    opacity 0.20s cubic-bezier(0.4, 0, 1, 1),
+    visibility 0s linear 0.20s;
+}
+/* 通用弹窗卡片（工作区已用 .mori-fs-picker，这里保留供其它弹窗） */
+.mori-modal-card {
+  width: 440px;
+  max-width: calc(100vw - 40px);
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,0.10);
+  background: rgba(24,24,28,0.97);
+  box-shadow: 0 24px 64px -16px rgba(0,0,0,0.7);
+  overflow: hidden;
+}
+
+.mori-modal-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: calc(13.5px * var(--mori-ui-scale, 1)); font-weight: 600; color: #f2f2f4; }
+.mori-modal-close { border: 0; background: transparent; color: rgba(236,236,238,0.45); font-size: calc(18px * var(--mori-ui-scale, 1)); line-height: 1; cursor: pointer; }
+.mori-modal-close:hover { color: #fff; }
+.mori-modal-body { padding: 16px 18px; }
+.mori-modal-hint { margin: 0 0 14px; font-size: calc(12px * var(--mori-ui-scale, 1)); line-height: 1.6; color: rgba(236,236,238,0.45); }
+.mori-field-label { display: block; margin-bottom: 6px; font-size: calc(11.5px * var(--mori-ui-scale, 1)); color: rgba(236,236,238,0.6); }
+.mori-field-input { width: 100%; height: 36px; box-sizing: border-box; padding: 0 11px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.12); background: rgba(0,0,0,0.32); color: #ececee; font: inherit; font-size: calc(12.5px * var(--mori-ui-scale, 1)); outline: none; }
+.mori-field-input:focus { border-color: rgba(159,198,255,0.55); }
+.mori-workspace-recent { margin-top: 14px; }
+.mori-workspace-recent-title { margin-bottom: 7px; font-size: calc(11px * var(--mori-ui-scale, 1)); color: rgba(236,236,238,0.35); }
+.mori-workspace-recent-item { display: block; width: 100%; margin: 3px 0; padding: 7px 10px; border: 0; border-radius: 7px; background: rgba(255,255,255,0.035); color: rgba(236,236,238,0.65); font: inherit; font-size: calc(12px * var(--mori-ui-scale, 1)); text-align: left; cursor: pointer; }
+.mori-workspace-recent-item:hover { background: rgba(255,255,255,0.09); color: #fff; }
+.mori-workspace-recent-item.is-active { background: rgba(159,198,255,0.13); color: #cfe0ff; }
+.mori-modal-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px; border-top: 1px solid rgba(255,255,255,0.06); }
+.mori-btn-ghost, .mori-btn-primary { height: 30px; padding: 0 14px; border-radius: 8px; font: inherit; font-size: calc(12px * var(--mori-ui-scale, 1)); cursor: pointer; }
+.mori-btn-ghost { border: 1px solid rgba(255,255,255,0.12); background: transparent; color: rgba(236,236,238,0.7); }
+.mori-btn-ghost:hover { background: rgba(255,255,255,0.06); }
+.mori-btn-primary { border: 0; background: rgba(255,255,255,0.94); color: #0b0d16; font-weight: 600; }
+.mori-btn-primary:hover { background: #fff; }
+
+/* ============================================================
+   画布页侧栏
+   ============================================================
+   画布页用**旧版画布侧栏**（品牌 / 新会话 / 工作区列表 / Agent 入口），
+   显示与否由 home.css 里按 data-surface 的规则统一控制，这里不再重复隐藏。
+   ============================================================ */
+
+/* 底部常驻键靠底居中（画布页上方有旧侧栏内容） */
+body[data-surface="canvas"] .mori-sidebar-foot {
+  margin-top: auto;
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* ============================================================
+   工作区选择器（Win11 文件夹选择器风格，深色玻璃）
+   ============================================================ */
+.mori-fs-picker {
+  display: flex;
+  flex-direction: column;
+  width: 600px;
+  max-width: calc(100vw - 60px);
+  height: min(440px, calc(100vh - 80px));
+  box-sizing: border-box;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(32, 32, 36, 0.97);
+  box-shadow: 0 32px 80px -20px rgba(0, 0, 0, 0.8);
+  overflow: hidden;
+  color: #ececee;
+  clip-path: inset(0 round 14px);
+  /* 用 transform 同时做位移与缩放，比单独的 scale 属性兼容性好 */
+  transform: translateY(0) scale(1);
+  opacity: 1;
+  will-change: opacity, transform;
+  transition:
+    opacity 0.26s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.34s cubic-bezier(0.16, 1.16, 0.3, 1);
+}
+
+/* 标题栏 */
+.mori-fs-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 0 0 48px;
+  height: 48px;
+  padding: 0 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.mori-fs-title { font-size: calc(13.5px * var(--mori-ui-scale, 1)); font-weight: 600; color: #f2f2f4; }
+.mori-fs-close {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: rgba(236,236,238,0.5);
+  font-size: calc(17px * var(--mori-ui-scale, 1));
+  cursor: pointer;
+}
+.mori-fs-close:hover { background: rgba(255,255,255,0.1); color: #fff; }
+
+/* 工具栏：上一级 + 面包屑 */
+.mori-fs-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  height: 42px;
+  padding: 0 12px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.mori-fs-navbtn {
+  display: grid;
+  place-items: center;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: rgba(236,236,238,0.6);
+  cursor: pointer;
+}
+.mori-fs-navbtn:hover { background: rgba(255,255,255,0.09); color: #fff; }
+.mori-fs-navbtn svg { width: 14px; height: 14px; }
+
+.mori-fs-crumbs {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 28px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  border-radius: 7px;
+  border: 1px solid rgba(255,255,255,0.09);
+  background: rgba(0,0,0,0.28);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.mori-fs-crumbs::-webkit-scrollbar { display: none; }
+.mori-fs-crumb {
+  flex: 0 0 auto;
+  height: 22px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: rgba(236,236,238,0.62);
+  font: inherit;
+  font-size: calc(12px * var(--mori-ui-scale, 1));
+  cursor: pointer;
+  white-space: nowrap;
+}
+.mori-fs-crumb:hover { background: rgba(255,255,255,0.1); color: #fff; }
+.mori-fs-crumb.is-current { color: #fff; font-weight: 500; }
+.mori-fs-sep { flex: 0 0 auto; color: rgba(236,236,238,0.3); font-size: calc(11px * var(--mori-ui-scale, 1)); }
+
+/* 主体：左导航 + 右列表 */
+.mori-fs-body {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  min-height: 0;
+}
+.mori-fs-side {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 10px 8px;
+  border-right: 1px solid rgba(255,255,255,0.06);
+  overflow-y: auto;
+}
+.mori-fs-side-title {
+  margin: 8px 6px 4px;
+  font-size: calc(10.5px * var(--mori-ui-scale, 1));
+  letter-spacing: 0.04em;
+  color: rgba(236,236,238,0.35);
+}
+.mori-fs-side-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: rgba(236,236,238,0.68);
+  font: inherit;
+  font-size: calc(12px * var(--mori-ui-scale, 1));
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+}
+.mori-fs-side-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mori-fs-side-item svg { flex: 0 0 15px; width: 15px; height: 15px; color: rgba(120,170,255,0.85); }
+.mori-fs-side-item:hover { background: rgba(255,255,255,0.07); color: #fff; }
+.mori-fs-side-item.is-active { background: rgba(120,170,255,0.16); color: #fff; }
+
+.mori-fs-main { position: relative; min-width: 0; min-height: 0; overflow-y: auto; padding: 8px; }
+.mori-fs-list { display: flex; flex-direction: column; gap: 1px; }
+.mori-fs-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: rgba(236,236,238,0.78);
+  font: inherit;
+  font-size: calc(12.5px * var(--mori-ui-scale, 1));
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+}
+.mori-fs-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mori-fs-item svg { flex: 0 0 17px; width: 17px; height: 17px; color: rgba(120,170,255,0.9); }
+.mori-fs-item:hover { background: rgba(255,255,255,0.07); }
+.mori-fs-item:focus { outline: 2px solid rgba(120,170,255,0.6); outline-offset: -2px; }
+.mori-fs-empty {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 24px;
+  font-size: calc(12px * var(--mori-ui-scale, 1));
+  color: rgba(236,236,238,0.35);
+  text-align: center;
+}
+
+/* 底部：当前路径 + 按钮 */
+.mori-fs-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex: 0 0 auto;
+  padding: 12px 16px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+.mori-fs-selected { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.mori-fs-selected-label { font-size: calc(10.5px * var(--mori-ui-scale, 1)); color: rgba(236,236,238,0.32); }
+.mori-fs-selected-path {
+  font-size: calc(11.5px * var(--mori-ui-scale, 1));
+  color: rgba(236,236,238,0.7);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 300px;
+  direction: rtl;
+  text-align: left;
+}
+.mori-fs-actions { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+.mori-fs-btn {
+  height: 32px;
+  padding: 0 16px;
+  border-radius: 7px;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.04);
+  color: rgba(236,236,238,0.8);
+  font: inherit;
+  font-size: calc(12.5px * var(--mori-ui-scale, 1));
+  cursor: pointer;
+}
+.mori-fs-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
+.mori-fs-btn.is-primary {
+  border: 0;
+  background: linear-gradient(180deg, #4d94ff, #2f6fd0);
+  color: #fff;
+  font-weight: 500;
+}
+.mori-fs-btn.is-primary:hover { background: linear-gradient(180deg, #5ea0ff, #3a7bdd); }
+
+/* 文件项：灰色图标、不可进入（只作视觉参考） */
+.mori-fs-item.is-file { color: rgba(236,236,238,0.5); cursor: default; }
+.mori-fs-item.is-file svg { color: rgba(236,236,238,0.35); }
+.mori-fs-item.is-file:hover { background: rgba(255,255,255,0.04); }
+.mori-fs-item.is-selected { background: rgba(120,170,255,0.18); color: #fff; }
+.mori-fs-item.is-selected svg { color: rgba(150,190,255,0.95); }
+.mori-modal.is-entering .mori-fs-picker { opacity: 0; transform: translateY(10px) scale(0.90); }
+.mori-modal.is-closing .mori-fs-picker { opacity: 0; transform: translateY(8px) scale(0.92); }
+/*
+ * is-hidden 阶段（父级正在淡出的 200ms 内），
+ * picker 也必须保持透明，否则它会恢复 opacity:1 而被看到——
+ * 这就是退场“闪一下”的真正原因。
+ */
+.mori-modal.is-hidden .mori-fs-picker {
+  opacity: 0;
+  transform: translateY(8px) scale(0.92);
+}
+
+/*
+ * 左侧子页面打开时：左窗向右扩展到 1.8 : 8.2（左窗占 18%）。
+ * 放在 data-surface 规则之后，确保覆盖画布/对话页的默认宽度。
+ */
+body.left-subpage-open{--mori-sidebar-w:18%}

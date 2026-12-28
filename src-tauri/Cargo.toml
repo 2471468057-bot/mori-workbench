@@ -1,0 +1,48 @@
+[package]
+name = "hypergryph-launcher"
+version = "0.1.0"
+description = "鹰角风格无边框游戏启动器"
+edition = "2021"
+rust-version = "1.77.2"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# protocol-asset：启用 tauri.conf.json 里的 assetProtocol 配置，
+# 画布拖入的本地图片/视频才能直接用 asset:// 加载（否则会先渲染成破图再退回 IPC）。
+tauri = { version = "2", features = ["protocol-asset", "unstable"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+base64 = "0.22"
+# 共享读 doubao CLI 登录日志（避免与登录子进程的文件锁冲突）
+windows-sys = { version = "0.59", features = ["Win32_Storage_FileSystem", "Win32_Foundation", "Win32_Security"] }
+rfd = "0.15"
+# 纯 Rust 解码 + 缩放生成缩略图（替代启动 Python 子进程，避免拖入卡顿）
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "bmp"] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true
+
+# 开发构建下也把图片解码/缩放的依赖编译成优化版，
+# 否则 debug 下 image crate 解码一张 2880×2880 的 png 要 500ms+、缩放 700ms+，
+# 拖入图片时缩略图迟迟出不来（用户反馈"动画先出来、卡片图片过一会儿才出现"）。
+[profile.dev.package.image]
+opt-level = 3
+[profile.dev.package.zune-jpeg]
+opt-level = 3
+[profile.dev.package.png]
+opt-level = 3
+[profile.dev.package.zune-core]
+opt-level = 3
+[profile.dev.package.moxcms]
+opt-level = 3
+[profile.dev.package.fdeflate]
+opt-level = 3
+[profile.dev.package.flate2]
+opt-level = 3
+[profile.dev.package.miniz_oxide]
+opt-level = 3

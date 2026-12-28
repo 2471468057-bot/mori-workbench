@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>PhotoCraft</title>
+  <style>
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #262626; }
+    #photocraft_canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    #photocraft_loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 0 16px; text-align: center; color: #b8b8b8; font: 14px system-ui, sans-serif; pointer-events: none; }
+    #photocraft_loading p { margin: 0 0 8px; max-width: 420px; line-height: 1.5; }
+    #photocraft_stopped { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 0 16px; text-align: center; color: #e0e0e0; background: rgba(38, 38, 38, 0.92); font: 14px system-ui, sans-serif; pointer-events: auto; }
+    #photocraft_stopped[hidden] { display: none; }
+    #photocraft_stopped_detail { color: #b8b8b8; }
+  </style>
+</head>
+<body>
+  <canvas id="photocraft_canvas"></canvas>
+  <div id="photocraft_loading"><p>Loading PhotoCraft&hellip;</p></div>
+  <div id="photocraft_stopped" hidden role="alert"><p><strong>PhotoCraft stopped.</strong></p><p id="photocraft_stopped_detail"></p></div>
+
+  <script type="module">
+    import init, { mori_select_tool, mori_hide_chrome } from './app/photocraft-web.js';
+
+    const STOPPED = document.getElementById('photocraft_stopped');
+    const DETAIL = document.getElementById('photocraft_stopped_detail');
+
+    window.__moriSelectTool = (id) => { try { mori_select_tool(id); } catch (e) { console.warn('[mori] select tool failed', e); } };
+    window.__moriHideChrome = () => { try { mori_hide_chrome(); } catch (e) { console.warn('[mori] hide chrome failed', e); } };
+
+    window.addEventListener('message', (e) => {
+      const d = e.data;
+      if (!d || d.type !== 'mori-select-tool') return;
+      try {
+        if (d.hideChrome) mori_hide_chrome();
+        if (d.tool) mori_select_tool(d.tool);
+      } catch (err) { console.warn('[mori] message tool failed', err); }
+    });
+
+    try {
+      // 查询参数破缓存：Vite 能正常服务原路径，同时 URL 变化让 WebView 重新下载
+      await init({ module_or_path: './app/photocraft-web_bg.wasm?v=5' });
+      document.getElementById('photocraft_loading')?.remove();
+    } catch (err) {
+      const detail = err && err.stack ? err.stack : String(err);
+      DETAIL.textContent = detail;
+      STOPPED.hidden = false;
+      console.error('[photocraft]', err);
+    }
+  </script>
+</body>
+</html>
