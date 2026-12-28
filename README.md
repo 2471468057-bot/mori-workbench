@@ -56,6 +56,20 @@ cargo build
 # 运行 G:\cargo-target2\debug\hypergryph-launcher.exe
 ```
 
+## 内置组件（设置 → 通用 → 内置组件）
+
+仓库自带 ComfyUI 前端（public/comfyui）与 PhotoCraft 前端+wasm（public/photocraft，wasm 走 Git LFS）。
+换机器 clone 后，打开「设置 → 通用 → 内置组件」，点各项的「下载安装」即可补齐：
+
+| 组件 | 说明 |
+|---|---|
+| PhotoCraft 图像编辑器 | 若 wasm 为 LFS 指针则从 GitHub LFS 媒体地址下载真实 wasm（约 118MB） |
+| ComfyUI 画布生成后端 | 下载 ComfyUI 便携版 7z（约 1.9GB）并解压到项目上一级目录 |
+| ComfyUI 生成网关 | 从仓库 gateway/ 复制到上一级目录 comfyui-gateway 并 
+pm install |
+
+模型权重、部分大资产仍不上传（见 .gitignore），需自行准备。
+
 ## 敏感配置
 
 - 商汤 SenseNova API Key 不写死在源码：
