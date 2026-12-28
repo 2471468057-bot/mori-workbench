@@ -1,0 +1,240 @@
+{
+  "179": {
+    "class_type": "QwenImagePromptOptimizer",
+    "inputs": {
+      "图像_01": "250 0",
+      "图像_02": "527 0",
+      "用户提示词": "359 0",
+      "文生图模型": "Ternary-Bonsai-2-9B-PQ2_0-MTP-Q8_0.gguf",
+      "图生图模型": "Ternary-Bonsai-2-9B-PQ2_0-MTP-Q8_0.gguf",
+      "视觉模型": "Ternary-Bonsai-2-9B-mmproj-Q8_0.gguf",
+      "输出语言": "自动",
+      "透明背景": false,
+      "种子值": 0,
+      "种子模式": "固定",
+      "卸载模型": "自动"
+    }
+  },
+  "247": {
+    "class_type": "图像缩放范围孤海",
+    "inputs": {
+      "图像": "249 1",
+      "最大尺寸": "368 0",
+      "模式": "长边",
+      "最小尺寸": 768,
+      "取整": 32
+    }
+  },
+  "249": {
+    "class_type": "GH_MaskCropV2",
+    "inputs": {
+      "图像": "369 0",
+      "遮罩": "369 1",
+      "启用": false,
+      "扩展系数上": 3,
+      "扩展系数下": 3,
+      "扩展系数左": 3,
+      "扩展系数右": 3,
+      "模式": "原像素",
+      "宽度": 1024,
+      "高度": 1024,
+      "填充": 0,
+      "遮罩填充": false,
+      "输出尺寸": "原像素",
+      "自定义宽": 1024,
+      "自定义高": 1024,
+      "倍数取整": 8
+    }
+  },
+  "250": {
+    "class_type": "图像缩放V2_孤海",
+    "inputs": {
+      "图像": "249 1",
+      "遮罩": "249 2",
+      "宽度": "380 0",
+      "高度": "380 1",
+      "缩放模式": "按长边等比例",
+      "边长": 1536,
+      "缩放算法": "Lanczos",
+      "拉伸方式": "拉伸",
+      "对齐": "居中",
+      "条件": "总是",
+      "背景色": "#808080",
+      "取整": 32,
+      "缩放方法": "按长边等比例",
+      "将边缩放到": 1024,
+      "缩放插值": "Lanczos",
+      "固定方向": "居中",
+      "执行条件": "总是",
+      "整除数": 0,
+      "填充颜色": "#364254"
+    }
+  },
+  "252": {
+    "class_type": "GH_CropRestore",
+    "inputs": {
+      "接缝": "249 0",
+      "裁剪图像": "256 0",
+      "context": 3,
+      "feather": 3,
+      "扩展": 1,
+      "遮罩扩展百分比": 5,
+      "遮罩羽化百分比": 5
+    }
+  },
+  "255": {
+    "class_type": "TextEncodeQwenImage21GH",
+    "inputs": {
+      "clip": "362 0",
+      "vae": "361 0",
+      "image_01": "250 0",
+      "image_02": "527 0",
+      "prompt": "385 0",
+      "latent_width": "250 1",
+      "latent_height": "250 2",
+      "negative_prompt": "",
+      "resolution": 1024,
+      "填充模式": "填充",
+      "对齐": "自动",
+      "mode": "填充",
+      "ref_image_size": "自动"
+    }
+  },
+  "256": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": "274 0",
+      "vae": "361 0"
+    }
+  },
+  "258": {
+    "class_type": "LoraLoaderModelOnly",
+    "inputs": {
+      "model": "363 0",
+      "lora_name": "Qwen-功能2.1\\Qwen2.1 一致性无偏移_GH_V1.0.safetensors",
+      "strength_model": 0.48
+    }
+  },
+  "274": {
+    "class_type": "SamplerCustomAdvanced",
+    "inputs": {
+      "noise": "364 0",
+      "guider": "275 0",
+      "sampler": "367 0",
+      "sigmas": "365 0",
+      "latent_image": "255 2"
+    }
+  },
+  "275": {
+    "class_type": "BasicGuider",
+    "inputs": {
+      "model": "258 0",
+      "conditioning": "255 0"
+    }
+  },
+  "359": {
+    "class_type": "PrimitiveStringMultiline",
+    "inputs": {
+      "value": "将图中的产品换成苹果，状态与当前的梨一致"
+    }
+  },
+  "361": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "qwen_image_2.1_vae_bf16.safetensors"
+    }
+  },
+  "362": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen3vl_8b_w4a8.safetensors",
+      "type": "qwen_image",
+      "device": "default"
+    }
+  },
+  "363": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "364": {
+    "class_type": "RandomNoise",
+    "inputs": {
+      "noise_seed": "388 0"
+    }
+  },
+  "365": {
+    "class_type": "ManualSigmas",
+    "inputs": {
+      "sigmas": "1.0, 0.978453, 0.954180, 0.926626, 0.895080, 0.845148, 0.704534, 0.414568, 0.150000, 0"
+    }
+  },
+  "367": {
+    "class_type": "KSamplerSelect",
+    "inputs": {
+      "sampler_name": "euler"
+    }
+  },
+  "368": {
+    "class_type": "GoohaiUniversalSlider",
+    "inputs": {
+      "value": 2560,
+      "类型": "int",
+      "值": 0.75
+    }
+  },
+  "369": {
+    "class_type": "LoadImageGoohai",
+    "inputs": {
+      "image": "27c21a242449365e3fa6644b5879b88d_tplv-be4g95zd3a-448x448-6b43e33c.jpeg",
+      "upload": false,
+      "启用遮罩": false,
+      "路径": ""
+    }
+  },
+  "370": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": "252 0",
+      "filename_prefix": "ComfyUI"
+    }
+  },
+  "380": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": "247 0"
+    }
+  },
+  "385": {
+    "class_type": "ComfySwitchNode",
+    "inputs": {
+      "on_false": "359 0",
+      "on_true": "179 0",
+      "switch": false
+    }
+  },
+  "388": {
+    "class_type": "Seed (rgthree)",
+    "inputs": {
+      "seed": 0
+    }
+  },
+  "526": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "27c21a242449365e3fa6644b5879b88d_tplv-be4g95zd3a-448x448-6b43e33c.jpeg",
+      "upload": "image"
+    }
+  },
+  "527": {
+    "class_type": "ImageScaleToTotalPixels",
+    "inputs": {
+      "image": "526 0",
+      "upscale_method": "lanczos",
+      "megapixels": 1,
+      "resolution_steps": 1
+    }
+  }
+}

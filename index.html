@@ -351,11 +351,15 @@
               <div class="mori-set-row"><div><b>语言</b><small>界面显示语言</small></div><span>简体中文</span></div>
               <div class="mori-set-row"><div><b>字号</b><small>界面文字大小</small></div><span>标准</span></div>
               <!-- API 配置入口：左侧分类导航已隐藏，从这里进入 -->
-              <button type="button" class="mori-set-row is-jump" data-set-jump="api">
-                <div><b>API 配置</b><small>管理图像生成的厂商与模型</small></div>
-                <span class="mori-set-jump-arrow">›</span>
-              </button>
-            </div>
+<button type="button" class="mori-set-row is-jump" data-set-jump="api">
+<div><b>API 配置</b><small>管理图像生成的厂商与模型</small></div>
+<span class="mori-set-jump-arrow">›</span>
+</button>
+<button type="button" class="mori-set-row is-jump" data-set-jump="builtin">
+<div><b>内置组件</b><small>下载安装 ComfyUI、PhotoCraft、生成网关</small></div>
+<span class="mori-set-jump-arrow">›</span>
+</button>
+</div>
             <div class="mori-set-page-pane" data-setpane="account" hidden>
               <h2>账号</h2>
               <div class="mori-set-row"><div><b>账号</b><small>当前使用的工作账号</small></div><span>永〔赤橙影业〕</span></div>
@@ -392,11 +396,18 @@
               <!-- 添加/编辑厂商表单容器 -->
               <div id="mori-api-form-host" class="mori-api-form-host" hidden></div>
             </div>
-            <div class="mori-set-page-pane" data-setpane="about" hidden>
-              <h2>关于</h2>
-              <div class="mori-set-row"><div><b>MORI 工作台</b><small>版本</small></div><span>0.1.0</span></div>
-            </div>
-          </div>
+<div class="mori-set-page-pane" data-setpane="about" hidden>
+<h2>关于</h2>
+<div class="mori-set-row"><div><b>MORI 工作台</b><small>版本</small></div><span>0.1.0</span></div>
+</div>
+<div class="mori-set-page-pane" data-setpane="builtin" hidden>
+<div class="mori-set-pane-head">
+<button type="button" class="mori-set-back-btn" data-set-jump="general">‹ 返回</button>
+<h2>内置组件</h2>
+</div>
+<div id="mori-builtin-host" class="mori-builtin-host"></div>
+</div>
+</div>
         </div>
       </div>
 

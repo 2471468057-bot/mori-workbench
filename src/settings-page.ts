@@ -6,6 +6,7 @@
  */
 
 import { initApiSettings, setApiNavMode } from "./api-settings";
+import { initBuiltinComponents } from "./builtin-components";
 import {
   pushAside,
   pushInFromRight,

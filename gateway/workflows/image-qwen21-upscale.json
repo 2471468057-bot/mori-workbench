@@ -1,0 +1,344 @@
+{
+  "1": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "Qwen-image-2.1\\qwen-image-2.1-turbo-int8_convrot.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "2": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen3vl_8b_w4a8.safetensors",
+      "type": "qwen_image",
+      "device": "default"
+    }
+  },
+  "3": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "qwen_image_2.1_vae_bf16.safetensors"
+    }
+  },
+  "4": {
+    "class_type": "TextEncodeQwenImage21",
+    "inputs": {
+      "clip": [
+        "2",
+        0
+      ],
+      "vae": [
+        "3",
+        0
+      ],
+      "prompt": "",
+      "resolution": 0,
+      "negative_prompt": ""
+    }
+  },
+  "5": {
+    "class_type": "EmptyLatentImage",
+    "inputs": {
+      "width": 1024,
+      "height": 1024,
+      "batch_size": 1
+    }
+  },
+  "6": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "11",
+        0
+      ],
+      "vae": [
+        "3",
+        0
+      ]
+    }
+  },
+  "7": {
+    "class_type": "KSamplerSelect",
+    "inputs": {
+      "sampler_name": "euler"
+    }
+  },
+  "8": {
+    "class_type": "RandomNoise",
+    "inputs": {
+      "noise_seed": 500941279926005
+    }
+  },
+  "9": {
+    "class_type": "CFGGuider",
+    "inputs": {
+      "model": [
+        "16",
+        0
+      ],
+      "positive": [
+        "4",
+        0
+      ],
+      "negative": [
+        "4",
+        1
+      ],
+      "cfg": 1
+    }
+  },
+  "10": {
+    "class_type": "ManualSigmas",
+    "inputs": {
+      "sigmas": "1.0, 0.978453, 0.95418, 0.926626, 0.89508, 0.845148, 0.704534, 0.414568, 0.0"
+    }
+  },
+  "11": {
+    "class_type": "SamplerCustomAdvanced",
+    "inputs": {
+      "noise": [
+        "8",
+        0
+      ],
+      "guider": [
+        "9",
+        0
+      ],
+      "sampler": [
+        "7",
+        0
+      ],
+      "sigmas": [
+        "10",
+        0
+      ],
+      "latent_image": [
+        "5",
+        0
+      ]
+    }
+  },
+  "12": {
+    "class_type": "PrimitiveStringMultiline",
+    "inputs": {
+      "value": ""
+    }
+  },
+  "13": {
+    "class_type": "QwenImagePromptOptimizer",
+    "inputs": {
+      "图像_01": [
+        "18",
+        0
+      ],
+      "用户提示词": [
+        "12",
+        0
+      ],
+      "文生图模型": "Ternary-Bonsai-2-9B-PQ2_0-MTP-Q8_0.gguf",
+      "图生图模型": "Ternary-Bonsai-2-9B-PQ2_0-MTP-Q8_0.gguf",
+      "视觉模型": "Ternary-Bonsai-2-9B-mmproj-Q8_0.gguf",
+      "输出语言": "自动",
+      "透明背景": false,
+      "种子值": 0,
+      "种子模式": "固定",
+      "卸载模型": "自动"
+    }
+  },
+  "14": {
+    "class_type": "ComfySwitchNode",
+    "inputs": {
+      "on_false": [
+        "12",
+        0
+      ],
+      "on_true": [
+        "13",
+        0
+      ],
+      "switch": false
+    }
+  },
+  "15": {
+    "class_type": "GoohaiRatioAndResolution",
+    "inputs": {
+      "图像": [
+        "18",
+        0
+      ],
+      "比例": "原始比例",
+      "模式": "固定长边",
+      "固定边像素": 1024,
+      "百万像素": 2,
+      "长边最小": 512,
+      "长边最大": 2048,
+      "自定宽度": 1024,
+      "自定高度": 1024,
+      "倍数取整": 16
+    }
+  },
+  "16": {
+    "class_type": "QwenImage21Cache",
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "device": "auto",
+      "dtype": "default"
+    }
+  },
+  "17": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "微信图片_20261114141721_11191_60.png",
+      "upload": "image"
+    }
+  },
+  "18": {
+    "class_type": "ImageScaleToTotalPixels",
+    "inputs": {
+      "image": [
+        "17",
+        0
+      ],
+      "upscale_method": "lanczos",
+      "megapixels": 1,
+      "resolution_steps": 1
+    }
+  },
+  "19": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "seedvr2_7b_nvfp4.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "20": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "seedvr2_ema_vae_fp16.safetensors"
+    }
+  },
+  "21": {
+    "class_type": "VAEEncodeTiled",
+    "inputs": {
+      "pixels": [
+        "25",
+        0
+      ],
+      "vae": [
+        "20",
+        0
+      ],
+      "tile_size": 512,
+      "overlap": 128,
+      "temporal_size": 4096,
+      "temporal_overlap": 8
+    }
+  },
+  "22": {
+    "class_type": "SeedVR2Conditioning",
+    "inputs": {
+      "model": [
+        "19",
+        0
+      ],
+      "vae_conditioning": [
+        "21",
+        0
+      ]
+    }
+  },
+  "23": {
+    "class_type": "ResizeImageMaskNode",
+    "inputs": {
+      "input": [
+        "6",
+        0
+      ],
+      "resize_type": "scale by multiplier",
+      "resize_type.multiplier": 2,
+      "resize_method": "lanczos",
+      "scale_method": "area"
+    }
+  },
+  "24": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": [
+        "19",
+        0
+      ],
+      "positive": [
+        "22",
+        0
+      ],
+      "negative": [
+        "22",
+        1
+      ],
+      "latent_image": [
+        "21",
+        0
+      ],
+      "seed": 9527,
+      "steps": 1,
+      "cfg": 1,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1
+    }
+  },
+  "25": {
+    "class_type": "SeedVR2Preprocess",
+    "inputs": {
+      "resized_images": [
+        "23",
+        0
+      ]
+    }
+  },
+  "26": {
+    "class_type": "VAEDecodeTiled",
+    "inputs": {
+      "samples": [
+        "24",
+        0
+      ],
+      "vae": [
+        "20",
+        0
+      ],
+      "tile_size": 512,
+      "overlap": 128,
+      "temporal_size": 4096,
+      "temporal_overlap": 8
+    }
+  },
+  "27": {
+    "class_type": "SeedVR2PostProcessing",
+    "inputs": {
+      "images": [
+        "26",
+        0
+      ],
+      "original_resized_images": [
+        "23",
+        0
+      ],
+      "mode": "wavelet",
+      "color_correction_method": "lab"
+    }
+  },
+  "28": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "27",
+        0
+      ],
+      "filename_prefix": "SeedVR2-%date:yyyyMMddhhmmss%"
+    }
+  }
+}

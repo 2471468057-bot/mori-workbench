@@ -1,0 +1,2734 @@
+{
+  "version": 1,
+  "workflows": [
+    {
+      "id": "image-qwen21",
+      "name": "image-qwen21",
+      "label": "Qwen 2.1 全能",
+      "type": "image",
+      "description": "Qwen-Image 2.1 全能模型：无图自动文生图，单图/多图自动走编辑重绘。",
+      "file": "image-qwen21-t2i.json",
+      "bindings": {
+        "prompt": {
+          "node": "4",
+          "input": "prompt"
+        },
+        "negative": {
+          "node": "4",
+          "input": "negative_prompt",
+          "default": "worst quality, low quality, blurry, watermark, deformed"
+        },
+        "seed": {
+          "node": "8",
+          "input": "noise_seed",
+          "from": "params.seed",
+          "transform": "int",
+          "random": true
+        },
+        "cfg": {
+          "node": "9",
+          "input": "cfg",
+          "from": "params.cfg",
+          "default": 1
+        },
+        "sigmas": {
+          "node": "10",
+          "input": "sigmas",
+          "default": "1.0, 0.978453, 0.954180, 0.926626, 0.895000, 0.853000, 0.800000, 0.735000, 0.660000, 0.575000, 0.480000, 0.375000, 0.260000, 0.140000, 0.000000"
+        },
+        "sampler": {
+          "node": "7",
+          "input": "sampler_name",
+          "from": "params.sampler",
+          "default": "euler"
+        }
+      },
+      "parameters": [
+        {
+          "key": "seed",
+          "label": "种子",
+          "type": "number",
+          "min": 1,
+          "max": 2147483647,
+          "step": 1,
+          "description": "留空则每次随机"
+        },
+        {
+          "key": "steps",
+          "label": "步数",
+          "type": "number",
+          "min": 1,
+          "max": 50,
+          "step": 1,
+          "default": 9
+        },
+        {
+          "key": "cfg",
+          "label": "CFG",
+          "type": "number",
+          "min": 1,
+          "max": 20,
+          "step": 0.5,
+          "default": 1
+        }
+      ],
+      "presets": {
+        "quality": {
+          "low": {
+            "steps": 6
+          },
+          "medium": {
+            "steps": 8
+          },
+          "high": {
+            "steps": 9
+          }
+        }
+      },
+      "importedAt": "2026-11-14T13:19:36.149Z",
+      "source": "split-from-integrated",
+      "variants": {
+        "t2i": {
+          "file": "image-qwen21-t2i.json",
+          "bindings": {
+            "prompt": {
+              "node": "4",
+              "input": "prompt"
+            },
+            "negative": {
+              "node": "4",
+              "input": "negative_prompt",
+              "default": "worst quality, low quality, blurry, watermark, deformed"
+            },
+            "seed": {
+              "node": "8",
+              "input": "noise_seed",
+              "from": "params.seed",
+              "transform": "int",
+              "random": true
+            },
+            "cfg": {
+              "node": "9",
+              "input": "cfg",
+              "from": "params.cfg",
+              "default": 1
+            },
+            "sigmas": {
+              "node": "10",
+              "input": "sigmas",
+              "default": "1.0, 0.978453, 0.954180, 0.926626, 0.895000, 0.853000, 0.800000, 0.735000, 0.660000, 0.575000, 0.480000, 0.375000, 0.260000, 0.140000, 0.000000"
+            },
+            "sampler": {
+              "node": "7",
+              "input": "sampler_name",
+              "from": "params.sampler",
+              "default": "euler"
+            }
+          }
+        },
+        "edit": {
+          "file": "image-qwen21-edit.json",
+          "bindings": {
+            "seed": {
+              "node": "456",
+              "input": "noise_seed",
+              "from": "params.seed",
+              "transform": "int",
+              "random": true
+            },
+            "cfg": {
+              "node": "450",
+              "input": "cfg",
+              "from": "params.cfg",
+              "default": 1
+            },
+            "steps": {
+              "node": "467",
+              "input": "sigmas",
+              "from": "params.steps",
+              "transform": "qwenSigmas",
+              "default": 9
+            },
+            "sampler": {
+              "node": "443",
+              "input": "sampler_name",
+              "from": "params.sampler",
+              "default": "euler"
+            },
+            "prompt": {
+              "node": "430",
+              "input": "prompt"
+            },
+            "negative": {
+              "node": "430",
+              "input": "negative_prompt",
+              "default": "artifacts, low quality, blurry, deformed, watermark"
+            },
+            "refs": {
+              "node": "425",
+              "input": "image",
+              "from": "image",
+              "array": true,
+              "min": 1,
+              "max": 2
+            }
+          }
+        },
+        "outpaint": {
+          "file": "image-krea2-outpaint.json",
+          "bindings": {
+            "prompt": {
+              "node": "10",
+              "input": "text"
+            },
+            "seed": {
+              "node": "2",
+              "input": "seed",
+              "from": "params.seed",
+              "transform": "int",
+              "random": true
+            },
+            "steps": {
+              "node": "2",
+              "input": "steps",
+              "from": "params.steps",
+              "default": 6
+            },
+            "padLeft": {
+              "node": "60",
+              "input": "left",
+              "from": "params.left",
+              "default": 160
+            },
+            "padTop": {
+              "node": "60",
+              "input": "top",
+              "from": "params.top",
+              "default": 160
+            },
+            "padRight": {
+              "node": "60",
+              "input": "right",
+              "from": "params.right",
+              "default": 160
+            },
+            "padBottom": {
+              "node": "60",
+              "input": "bottom",
+              "from": "params.bottom",
+              "default": 160
+            },
+            "feathering": {
+              "node": "60",
+              "input": "feathering",
+              "from": "params.feathering",
+              "default": 40
+            },
+            "image": {
+              "node": "50",
+              "input": "image",
+              "from": "image",
+              "imageIndex": 0
+            }
+          }
+        },
+        "remove": {
+          "file": "image-qwen21-remove.json",
+          "bindings": {
+            "prompt": {
+              "node": "4",
+              "input": "prompt"
+            },
+            "seed": {
+              "node": "10",
+              "input": "noise_seed",
+              "from": "params.seed",
+              "transform": "int",
+              "random": true
+            },
+            "sampler": {
+              "node": "7",
+              "input": "sampler_name",
+              "from": "params.sampler",
+              "default": "euler"
+            },
+            "sigmas": {
+              "node": "5",
+              "input": "sigmas",
+              "default": "1.0, 0.978453, 0.954180, 0.926626, 0.895000, 0.853000, 0.800000, 0.735000, 0.660000, 0.575000, 0.480000, 0.375000, 0.260000, 0.140000, 0.000000"
+            },
+            "refs": {
+              "node": "193",
+              "input": "image",
+              "from": "image",
+              "array": true,
+              "min": 1,
+              "max": 1
+            }
+          }
+        },
+        "repaint": {
+          "file": "image-qwen21-repaint.json",
+          "bindings": {
+            "prompt": {
+              "node": "255",
+              "input": "prompt"
+            },
+            "seed": {
+              "node": "364",
+              "input": "noise_seed",
+              "from": "params.seed",
+              "transform": "int",
+              "random": true
+            },
+            "sampler": {
+              "node": "367",
+              "input": "sampler_name",
+              "from": "params.sampler",
+              "default": "euler"
+            },
+            "sigmas": {
+              "node": "365",
+              "input": "sigmas",
+              "default": "1.0, 0.978453, 0.954180, 0.926626, 0.895000, 0.853000, 0.800000, 0.735000, 0.660000, 0.575000, 0.480000, 0.375000, 0.260000, 0.140000, 0.000000"
+            },
+            "refs": {
+              "node": "369",
+              "input": "image",
+              "from": "image",
+              "array": true,
+              "min": 1,
+              "max": 1
+            }
+          }
+        },
+        "upscale": {
+          "file": "image-qwen21-upscale.json",
+          "bindings": {
+            "seed": {
+              "node": "24",
+              "input": "seed",
+              "from": "params.seed",
+              "transform": "int",
+              "random": true
+            }
+          }
+        },
+        "inpaint": {
+          "file": "image-qwen21-inpaint.json",
+          "bindings": {
+            "prompt": {
+              "node": "7",
+              "input": "prompt"
+            },
+            "negative": {
+              "node": "7",
+              "input": "negative_prompt",
+              "default": "worst quality, low quality, blurry, watermark, deformed"
+            },
+            "seed": {
+              "node": "9",
+              "input": "noise_seed",
+              "from": "params.seed",
+              "transform": "int",
+              "random": true
+            },
+            "sampler": {
+              "node": "10",
+              "input": "sampler_name",
+              "from": "params.sampler",
+              "default": "euler"
+            },
+            "sigmas": {
+              "node": "11",
+              "input": "sigmas",
+              "default": "1.0, 0.978453, 0.954180, 0.926626, 0.895080, 0.845148, 0.704000, 0.560000, 0.420000, 0.290000, 0.170000, 0.070000, 0.000000"
+            },
+            "image": {
+              "node": "1",
+              "input": "image",
+              "from": "image",
+              "imageIndex": 0
+            },
+            "mask": {
+              "node": "2",
+              "input": "image",
+              "from": "image",
+              "imageIndex": 1
+            }
+          }
+        }
+      },
+      "variantLabels": {
+        "t2i": "文生图",
+        "edit": "图像编辑",
+        "outpaint": "扩图",
+        "remove": "元素移除",
+        "repaint": "局部重绘",
+        "upscale": "高清放大"
+      }
+    },
+    {
+      "id": "image-moss-edit",
+      "name": "image-moss-edit",
+      "label": "MOSS 图像编辑 / 角色一致性",
+      "type": "image",
+      "description": "MOSS-Image Edit LoRA：把参考图作为条件注入文本编码器，可精确改局部、跨场景保持同一角色。比 img2img 更保人物特征。",
+      "file": "image-moss-edit.json",
+      "bindings": {
+        "prompt": {
+          "node": "9",
+          "input": "prompt"
+        },
+        "negative": {
+          "node": "10",
+          "input": "prompt",
+          "default": "nsfw, worst quality, bad anatomy, watermark, jpeg artifact"
+        },
+        "width": {
+          "node": "8",
+          "input": "width",
+          "from": "size.width",
+          "transform": "snap16",
+          "default": 832
+        },
+        "height": {
+          "node": "8",
+          "input": "height",
+          "from": "size.height",
+          "transform": "snap16",
+          "default": 1216
+        },
+        "batch": {
+          "node": "8",
+          "input": "batch_size",
+          "from": "count",
+          "default": 1
+        },
+        "seed": {
+          "node": "11",
+          "input": "seed",
+          "from": "params.seed",
+          "transform": "int",
+          "random": true
+        },
+        "steps": {
+          "node": "11",
+          "input": "steps",
+          "from": "params.steps",
+          "default": 4
+        },
+        "cfg": {
+          "node": "11",
+          "input": "cfg",
+          "from": "params.cfg",
+          "default": 1
+        },
+        "imageStrength": {
+          "node": "9",
+          "input": "image_strength",
+          "from": "params.imageStrength",
+          "default": 1
+        },
+        "refs": {
+          "node": "6",
+          "input": "image",
+          "from": "image",
+          "required": true
+        }
+      },
+      "defaults": {},
+      "presets": {},
+      "parameters": [
+        {
+          "key": "seed",
+          "label": "种子",
+          "type": "number",
+          "min": 1,
+          "max": 2147483647,
+          "step": 1
+        },
+        {
+          "key": "steps",
+          "label": "步数",
+          "type": "number",
+          "min": 1,
+          "max": 20,
+          "step": 1,
+          "default": 4
+        },
+        {
+          "key": "imageStrength",
+          "label": "参考强度",
+          "type": "number",
+          "min": 0,
+          "max": 2,
+          "step": 0.05,
+          "default": 1,
+          "description": "0 忽略参考图 / 1 正常 / >1 强调参考图特征"
+        }
+      ],
+      "lora": {
+        "filter": "moss",
+        "source": "2"
+      },
+      "importedAt": "2026-11-17T00:00:00.000Z",
+      "source": {
+        "kind": "json"
+      }
+    },
+    {
+      "id": "image-moss-sft-int8-50step",
+      "name": "image-moss-sft-int8-50step",
+      "label": "MOSS-Image 低显存 int8 50步",
+      "type": "image",
+      "description": "MOSS-Image SFT int8 + Qwen3.5 INT8 TE + 全量 FLUX.2 VAE；50步/cfg3.5，SLG 第22层，TE-Speed-MOSS 跳步；不挂 8步 LoRA。",
+      "file": "image-moss-sft-int8-50step.json",
+      "bindings": {
+        "prompt": {
+          "node": "4",
+          "input": "text"
+        },
+        "negative": {
+          "node": "5",
+          "input": "text",
+          "default": "worst quality, bad anatomy, watermark, jpeg artifact"
+        },
+        "width": {
+          "node": "7",
+          "input": "width",
+          "from": "size.width",
+          "transform": "snap16",
+          "default": 1024
+        },
+        "height": {
+          "node": "7",
+          "input": "height",
+          "from": "size.height",
+          "transform": "snap16",
+          "default": 1024
+        },
+        "batch": {
+          "node": "7",
+          "input": "batch_size",
+          "from": "count",
+          "default": 1
+        },
+        "seed": {
+          "node": "8",
+          "input": "seed",
+          "from": "params.seed",
+          "transform": "int",
+          "random": true
+        },
+        "steps": {
+          "node": "8",
+          "input": "steps",
+          "from": "params.steps",
+          "transform": "int",
+          "default": 50
+        },
+        "cfg": {
+          "node": "8",
+          "input": "cfg",
+          "from": "params.cfg",
+          "default": 3.5
+        },
+        "sampler": {
+          "node": "8",
+          "input": "sampler_name",
+          "from": "params.sampler",
+          "default": "euler"
+        },
+        "scheduler": {
+          "node": "8",
+          "input": "scheduler",
+          "from": "params.scheduler",
+          "default": "simple"
+        },
+        "te_step_cache": {
+          "node": "11",
+          "input": "step_cache",
+          "from": "params.te_step_cache",
+          "default": "te_predictor 2"
+        },
+        "te_reuse_threshold": {
+          "node": "11",
+          "input": "reuse_threshold",
+          "from": "params.te_reuse_threshold",
+          "default": 0.12
+        },
+        "te_error_limit": {
+          "node": "11",
+          "input": "predictor_error_limit",
+          "from": "params.te_error_limit",
+          "default": 0.06
+        },
+        "te_attention": {
+          "node": "11",
+          "input": "attention",
+          "from": "params.te_attention",
+          "default": "default"
+        },
+        "te_uncond_cache": {
+          "node": "11",
+          "input": "uncond_cache",
+          "from": "params.te_uncond_cache",
+          "default": false,
+          "transform": "boolean"
+        }
+      },
+      "defaults": {},
+      "presets": {},
+      "parameters": [
+        {
+          "key": "seed",
+          "label": "种子",
+          "type": "number",
+          "min": 1,
+          "max": 2147483647,
+          "step": 1,
+          "description": "留空则每次随机"
+        },
+        {
+          "key": "steps",
+          "label": "步数",
+          "type": "number",
+          "min": 1,
+          "max": 60,
+          "step": 1,
+          "default": 50
+        },
+        {
+          "key": "cfg",
+          "label": "CFG",
+          "type": "number",
+          "min": 1,
+          "max": 10,
+          "step": 0.1,
+          "default": 3.5
+        },
+        {
+          "key": "sampler",
+          "label": "采样器",
+          "type": "select",
+          "default": "euler",
+          "options": [
+            "euler",
+            "euler_cfg_pp",
+            "dpmpp_2m",
+            "dpmpp_2m_sde",
+            "res_multistep"
+          ]
+        },
+        {
+          "key": "scheduler",
+          "label": "调度器",
+          "type": "select",
+          "default": "simple",
+          "options": [
+            "simple",
+            "normal",
+            "beta",
+            "karras",
+            "exponential"
+          ]
+        },
+        {
+          "key": "te_step_cache",
+          "label": "TE 预测模式",
+          "type": "select",
+          "default": "te_predictor 2",
+          "options": [
+            "te_predictor 2",
+            "te_predictor"
+          ]
+        },
+        {
+          "key": "te_reuse_threshold",
+          "label": "TE 跳步阈值",
+          "type": "number",
+          "min": 0,
+          "max": 0.5,
+          "step": 0.01,
+          "default": 0.12,
+          "description": "调高更快，画面变化更大"
+        },
+        {
+          "key": "te_error_limit",
+          "label": "TE 误差上限",
+          "type": "number",
+          "min": 0.01,
+          "max": 0.2,
+          "step": 0.01,
+          "default": 0.06
+        },
+        {
+          "key": "te_attention",
+          "label": "TE 注意力后端",
+          "type": "select",
+          "default": "default",
+          "options": [
+            "default",
+            "sageattn",
+            "sdpa",
+            "flashattn",
+            "kitchen_int8",
+            "kitchen_sol"
+          ],
+          "description": "MOSS 上保持 default，其它更慢且改画面"
+        },
+        {
+          "key": "te_uncond_cache",
+          "label": "TE 负向缓存",
+          "type": "boolean",
+          "default": false
+        }
+      ],
+      "lora": {
+        "filter": "Moss_image|MOSS|moss|y2kneon|underwateractioncam|gouache-ink|hfsong|highlandscape",
+        "source": "1"
+      },
+      "source": {
+        "kind": "json"
+      }
+    },
+    {
+      "id": "image-moss-sft-int8-8step",
+      "name": "image-moss-sft-int8-8step",
+      "label": "MOSS-Image int8 4步加速",
+      "type": "image",
+      "description": "MOSS-Image SFT int8 convrot + Qwen3.5 9B INT8 文本编码器 + FLUX.2 VAE + 4步加速 LoRA。约 17 秒出图。",
+      "file": "image-moss-sft-int8-8step.json",
+      "bindings": {
+        "prompt": {
+          "node": "4",
+          "input": "text"
+        },
+        "negative": {
+          "node": "5",
+          "input": "text",
+          "default": "worst quality, bad anatomy, watermark, jpeg artifact"
+        },
+        "seed": {
+          "node": "8",
+          "input": "seed",
+          "from": "params.seed",
+          "transform": "int",
+          "random": true
+        },
+        "steps": {
+          "node": "8",
+          "input": "steps",
+          "from": "params.steps",
+          "transform": "int",
+          "default": 4
+        },
+        "cfg": {
+          "node": "8",
+          "input": "cfg",
+          "from": "params.cfg",
+          "default": 1
+        },
+        "sampler": {
+          "node": "8",
+          "input": "sampler_name",
+          "from": "params.sampler",
+          "default": "euler"
+        },
+        "scheduler": {
+          "node": "8",
+          "input": "scheduler",
+          "from": "params.scheduler",
+          "default": "simple"
+        },
+        "lora_strength": {
+          "node": "6",
+          "input": "strength_model",
+          "from": "params.lora_strength",
+          "default": 1
+        },
+        "width": {
+          "node": "7",
+          "input": "width",
+          "from": "size.width",
+          "transform": "snap16",
+          "default": 1024
+        },
+        "height": {
+          "node": "7",
+          "input": "height",
+          "from": "size.height",
+          "transform": "snap16",
+          "default": 1024
+        },
+        "batch": {
+          "node": "7",
+          "input": "batch_size",
+          "from": "count",
+          "default": 1
+        }
+      },
+      "defaults": {},
+      "presets": {},
+      "parameters": [
+        {
+          "key": "seed",
+          "label": "种子",
+          "type": "number",
+          "min": 1,
+          "max": 2147483647,
+          "step": 1,
+          "description": "留空则每次随机"
+        },
+        {
+          "key": "steps",
+          "label": "步数",
+          "type": "number",
+          "min": 1,
+          "max": 20,
+          "step": 1,
+          "default": 4
+        },
+        {
+          "key": "cfg",
+          "label": "CFG",
+          "type": "number",
+          "min": 1,
+          "max": 10,
+          "step": 0.1,
+          "default": 1
+        },
+        {
+          "key": "sampler",
+          "label": "采样器",
+          "type": "select",
+          "default": "euler",
+          "options": [
+            "euler",
+            "euler_cfg_pp",
+            "dpmpp_2m",
+            "dpmpp_2m_sde",
+            "res_multistep"
+          ]
+        },
+        {
+          "key": "scheduler",
+          "label": "调度器",
+          "type": "select",
+          "default": "simple",
+          "options": [
+            "simple",
+            "normal",
+            "beta",
+            "karras",
+            "exponential"
+          ]
+        },
+        {
+          "key": "lora_strength",
+          "label": "4步加速 LoRA 强度",
+          "type": "number",
+          "min": 0,
+          "max": 2,
+          "step": 0.05,
+          "default": 1
+        }
+      ],
+      "lora": {
+        "filter": "Moss_image|MOSS|moss|y2kneon|underwateractioncam|gouache-ink|hfsong|highlandscape",
+        "source": "6"
+      },
+      "importedAt": "2026-10-26T14:43:20.377Z",
+      "source": {
+        "kind": "json"
+      },
+      "variants": {
+        "edit": {
+          "file": "image-moss-edit.json",
+          "bindings": {
+            "prompt": {
+              "node": "9",
+              "input": "prompt"
+            },
+            "negative": {
+              "node": "10",
+              "input": "prompt",
+              "default": "nsfw, worst quality, bad anatomy, watermark, jpeg artifact"
+            },
+            "seed": {
+              "node": "11",
+              "input": "seed",
+              "from": "params.seed",
+              "transform": "int",
+              "random": true
+            },
+            "steps": {
+              "node": "11",
+              "input": "steps",
+              "from": "params.steps",
+              "default": 4
+            },
+            "cfg": {
+              "node": "11",
+              "input": "cfg",
+              "from": "params.cfg",
+              "default": 1
+            },
+            "imageStrength": {
+              "node": "9",
+              "input": "image_strength",
+              "from": "params.imageStrength",
+              "default": 1
+            },
+            "refs": {
+              "node": "6",
+              "input": "image",
+              "from": "image",
+              "required": true
+            }
+          }
+        }
+      },
+      "variantLabels": {
+        "edit": "图生图"
+      }
+    },
+    {
+      "id": "image-minimax-h3-2step",
+      "name": "image-minimax-h3-2step",
+      "label": "MiniMax H3 加速 2步（pDMD）",
+      "description": "MiniMax-H3-Image + pDMD 2-NFE 加速 LoRA：2 步 euler/simple 出图。加速 LoRA 为功能性（不改风格），风格 LoRA 由画布 LoRA 节点注入。",
+      "file": "image-minimax-h3-2step.json",
+      "bindings": {
+        "prompt": {
+          "node": "4",
+          "input": "text"
+        },
+        "width": {
+          "node": "5",
+          "input": "width",
+          "from": "size.width",
+          "transform": "snap32",
+          "default": 768
+        },
+        "height": {
+          "node": "5",
+          "input": "height",
+          "from": "size.height",
+          "transform": "snap32",
+          "default": 1344
+        },
+        "seed": {
+          "node": "8",
+          "input": "noise_seed",
+          "from": "params.seed",
+          "transform": "int",
+          "random": true
+        },
+        "steps": {
+          "node": "10",
+          "input": "steps",
+          "from": "params.steps",
+          "default": 2
+        },
+        "unet": {
+          "node": "1",
+          "input": "unet_name",
+          "from": "params.unet",
+          "default": "MiniMax-H3-Image-Pruned-Q2_K.gguf"
+        }
+      },
+      "parameters": [
+        {
+          "key": "seed",
+          "label": "种子",
+          "type": "number",
+          "min": 1,
+          "max": 2147483647,
+          "step": 1,
+          "description": "留空则每次随机"
+        },
+        {
+          "key": "steps",
+          "label": "步数",
+          "type": "number",
+          "min": 2,
+          "max": 6,
+          "step": 1,
+          "description": "2=最快(加速LoRA)，4-6=细节更好"
+        }
+      ],
+      "presets": {
+        "speed": {
+          "fast": {
+            "steps": 2
+          },
+          "balanced": {
+            "steps": 3
+          },
+          "quality": {
+            "steps": 4
+          }
+        }
+      },
+      "importedAt": "2026-11-15T04:52:46.309Z",
+      "source": "minimax-h3"
+    },
+    {
+      "id": "image-minimax-h3-base",
+      "name": "image-minimax-h3-base",
+      "label": "MiniMax H3 原始 6步（PDD）",
+      "description": "MiniMax-H3-Image 原始 PDD 蒸馏 6 步基线，工作流内不含任何风格 LoRA；风格 LoRA 全部由画布 LoRA 节点注入。",
+      "file": "image-minimax-h3-base.json",
+      "bindings": {
+        "prompt": {
+          "node": "4",
+          "input": "text"
+        },
+        "width": {
+          "node": "5",
+          "input": "width",
+          "from": "size.width",
+          "transform": "snap32",
+          "default": 768
+        },
+        "height": {
+          "node": "5",
+          "input": "height",
+          "from": "size.height",
+          "transform": "snap32",
+          "default": 1344
+        },
+        "seed": {
+          "node": "63",
+          "input": "seed",
+          "from": "params.seed",
+          "transform": "int",
+          "random": true
+        },
+        "steps": {
+          "node": "63",
+          "input": "steps",
+          "from": "params.steps",
+          "default": 6
+        },
+        "unet": {
+          "node": "1",
+          "input": "unet_name",
+          "from": "params.unet",
+          "default": "MiniMax-H3-Image-Pruned-Q2_K.gguf"
+        }
+      },
+      "parameters": [
+        {
+          "key": "seed",
+          "label": "种子",
+          "type": "number",
+          "min": 1,
+          "max": 2147483647,
+          "step": 1,
+          "description": "留空则每次随机"
+        },
+        {
+          "key": "steps",
+          "label": "步数",
+          "type": "number",
+          "min": 4,
+          "max": 10,
+          "step": 1,
+          "description": "PDD 蒸馏固定 6 步最佳"
+        }
+      ],
+      "presets": {
+        "quality": {
+          "medium": {
+            "steps": 6
+          },
+          "high": {
+            "steps": 8
+          }
+        }
+      },
+      "importedAt": "2026-11-15T04:52:46.310Z",
+      "source": "minimax-h3"
+    },
+    {
+      "id": "video-image-minimax-h3-kook",
+      "name": "video-image-minimax-h3-kook",
+      "type": "video",
+      "category": "video",
+      "description": "",
+      "file": "video-image-minimax-h3-kook.json",
+      "bindings": {
+        "seed": {
+          "node": "63",
+          "input": "seed",
+          "random": true
+        },
+        "steps": {
+          "node": "63",
+          "input": "steps",
+          "from": "quality.steps",
+          "default": 6
+        },
+        "cfg": {
+          "node": "63",
+          "input": "cfg",
+          "from": "quality.cfg",
+          "default": 1
+        },
+        "width": {
+          "node": "54",
+          "input": "width",
+          "from": "size.width",
+          "default": 768,
+          "transform": "snap32"
+        },
+        "height": {
+          "node": "54",
+          "input": "height",
+          "from": "size.height",
+          "default": 1344,
+          "transform": "snap32"
+        }
+      },
+      "defaults": {},
+      "presets": {},
+      "parameters": [],
+      "lora": null,
+      "importedAt": "2026-11-15T04:52:47.538Z",
+      "source": {
+        "kind": "path",
+        "path": "G:\\无限画布\\comfyui-gateway\\workflows\\image-minimax-h3-kook.json"
+      }
+    },
+    {
+      "id": "image-krea2-turbo",
+      "name": "image-krea2-turbo",
+      "label": "Krea2 Turbo 3步加速",
+      "type": "image",
+      "description": "Krea2 Turbo（SinoX int8）+ 3步加速 LoRA + kitchen attention。约 19 秒出图。风格 LoRA 由画布节点注入。",
+      "file": "image-krea2-turbo.json",
+      "lora": {
+        "filter": "krea2|SinoX|绝区零|风格|巨构|N4W"
+      },
+      "bindings": {
+        "prompt": {
+          "node": "10",
+          "input": "text"
+        },
+        "negative": {
+          "node": "11",
+          "input": "text"
+        },
+        "width": {
+          "node": "32",
+          "input": "width",
+          "from": "size.width",
+          "transform": "snap16",
+          "default": 832
+        },
+        "height": {
+          "node": "32",
+          "input": "height",
+          "from": "size.height",
+          "transform": "snap16",
+          "default": 1216
+        },
+        "seed": {
+          "node": "2",
+          "input": "seed",
+          "from": "params.seed",
+          "transform": "int",
+          "random": true
+        },
+        "steps": {
+          "node": "2",
+          "input": "steps",
+          "from": "params.steps",
+          "default": 3
+        },
+        "unet": {
+          "node": "1",
+          "input": "unet_name",
+          "from": "params.unet",
+          "default": "SinoX\\SinoXvision_Krea2_Turbo_Uncen_int8_convrot_ai.safetensors"
+        }
+      },
+      "parameters": [
+        {
+          "key": "seed",
+          "label": "种子",
+          "type": "number",
+          "min": 1,
+          "max": 2147483647,
+          "step": 1
+        },
+        {
+          "key": "steps",
+          "label": "步数",
+          "type": "number",
+          "min": 2,
+          "max": 12,
+          "step": 1,
+          "default": 3
+        }
+      ],
+      "importedAt": "2026-11-15T09:06:13.611Z",
+      "source": "krea2"
+    },
+    {
+      "id": "image-krea2-aesthetic",
+      "name": "image-krea2-aesthetic",
+      "label": "Krea2 Aesthetics 8步",
+      "type": "image",
+      "description": "Krea2 Aesthetics（SinoX int8），画质取向 8 步，适合精修出图。",
+      "file": "image-krea2-aesthetic.json",
+      "lora": {
+        "filter": "krea2|SinoX|绝区零|风格|巨构|N4W"
+      },
+      "bindings": {
+        "prompt": {
+          "node": "10",
+          "input": "text"
+        },
+        "negative": {
+          "node": "11",
+          "input": "text"
+        },
+        "width": {
+          "node": "32",
+          "input": "width",
+          "from": "size.width",
+          "transform": "snap16",
+          "default": 832
+        },
+        "height": {
+          "node": "32",
+          "input": "height",
+          "from": "size.height",
+          "transform": "snap16",
+          "default": 1216
+        },
+        "seed": {
+          "node": "2",
+          "input": "seed",
+          "from": "params.seed",
+          "transform": "int",
+          "random": true
+        },
+        "steps": {
+          "node": "2",
+          "input": "steps",
+          "from": "params.steps",
+          "default": 8
+        },
+        "unet": {
+          "node": "1",
+          "input": "unet_name",
+          "from": "params.unet",
+          "default": "SinoX\\SinoXvision_Krea2_Aesthetics_int8_convrot.safetensors"
+        }
+      },
+      "parameters": [
+        {
+          "key": "seed",
+          "label": "种子",
+          "type": "number",
+          "min": 1,
+          "max": 2147483647,
+          "step": 1
+        },
+        {
+          "key": "steps",
+          "label": "步数",
+          "type": "number",
+          "min": 2,
+          "max": 12,
+          "step": 1
+        }
+      ],
+      "importedAt": "2026-11-15T09:06:13.612Z",
+      "source": "krea2"
+    },
+    {
+      "id": "image-krea2-edit",
+      "name": "image-krea2-edit",
+      "label": "Krea2 图生图 / 编辑",
+      "type": "image",
+      "description": "Krea2 Edit 图生图。接参考图后按 denoise 强度重绘（0.3 微调 / 0.75 改风格 / 0.9 大改）。",
+      "file": "image-krea2-edit.json",
+      "lora": {
+        "filter": "krea2|SinoX|绝区零|风格|巨构|N4W"
+      },
+      "bindings": {
+        "prompt": {
+          "node": "10",
+          "input": "text"
+        },
+        "negative": {
+          "node": "11",
+          "input": "text"
+        },
+        "width": {
+          "node": "32",
+          "input": "width",
+          "from": "size.width",
+          "transform": "snap16",
+          "default": 832
+        },
+        "height": {
+          "node": "32",
+          "input": "height",
+          "from": "size.height",
+          "transform": "snap16",
+          "default": 1216
+        },
+        "seed": {
+          "node": "2",
+          "input": "seed",
+          "from": "params.seed",
+          "transform": "int",
+          "random": true
+        },
+        "steps": {
+          "node": "2",
+          "input": "steps",
+          "from": "params.steps",
+          "default": 4
+        },
+        "unet": {
+          "node": "1",
+          "input": "unet_name",
+          "from": "params.unet",
+          "default": "SinoX\\SinoXedit_Krea2_Turbo_Uncen_int8_convrot_v1_02ai.safetensors"
+        },
+        "refs": {
+          "node": "50",
+          "input": "image",
+          "from": "image",
+          "required": true
+        },
+        "denoise": {
+          "node": "2",
+          "input": "denoise",
+          "from": "params.denoise",
+          "default": 0.75
+        }
+      },
+      "parameters": [
+        {
+          "key": "seed",
+          "label": "种子",
+          "type": "number",
+          "min": 1,
+          "max": 2147483647,
+          "step": 1
+        },
+        {
+          "key": "steps",
+          "label": "步数",
+          "type": "number",
+          "min": 2,
+          "max": 12,
+          "step": 1
+        },
+        {
+          "key": "denoise",
+          "label": "重绘强度",
+          "type": "number",
+          "min": 0.1,
+          "max": 1,
+          "step": 0.05,
+          "default": 0.75,
+          "description": "0.3 轻微改 / 0.6 中改 / 0.75 改风格 / 0.9 大改"
+        }
+      ],
+      "importedAt": "2026-11-15T09:06:13.612Z",
+      "source": "krea2"
+    },
+    {
+      "id": "image-krea2-identity",
+      "name": "image-krea2-identity",
+      "type": "image",
+      "category": "image",
+      "description": "",
+      "file": "image-krea2-identity.json",
+      "bindings": {
+        "prompt": {
+          "node": "11",
+          "input": "text"
+        },
+        "width": {
+          "node": "8",
+          "input": "width",
+          "from": "size.width",
+          "default": 832
+        },
+        "height": {
+          "node": "8",
+          "input": "height",
+          "from": "size.height",
+          "default": 1216
+        },
+        "batch": {
+          "node": "8",
+          "input": "batch_size",
+          "from": "count",
+          "default": 1
+        },
+        "seed": {
+          "node": "10",
+          "input": "seed",
+          "random": true
+        },
+        "steps": {
+          "node": "10",
+          "input": "steps",
+          "from": "quality.steps",
+          "default": 4
+        },
+        "cfg": {
+          "node": "10",
+          "input": "cfg",
+          "from": "quality.cfg",
+          "default": 1
+        },
+        "denoise": {
+          "node": "10",
+          "input": "denoise",
+          "from": "params.denoise",
+          "default": 1
+        },
+        "image": {
+          "node": "6",
+          "input": "image",
+          "from": "image",
+          "imageIndex": 0
+        }
+      },
+      "defaults": {},
+      "presets": {},
+      "parameters": [],
+      "lora": null,
+      "importedAt": "2026-11-17T10:30:44.063Z",
+      "source": {
+        "kind": "path",
+        "path": "G:\\无限画布\\comfyui-gateway\\workflows\\image-krea2-identity.json"
+      }
+    },
+    {
+      "id": "image-seedvr2-upscale",
+      "name": "image-seedvr2-upscale",
+      "type": "image",
+      "category": "upscale",
+      "description": "SeedVR2 3B INT8 一步扩散超分，画质与原图一致",
+      "file": "image-seedvr2-upscale.json",
+      "bindings": {
+        "seed": {
+          "node": "8",
+          "input": "seed",
+          "random": true
+        },
+        "steps": {
+          "node": "8",
+          "input": "steps",
+          "from": "quality.steps",
+          "default": 1
+        },
+        "cfg": {
+          "node": "8",
+          "input": "cfg",
+          "from": "quality.cfg",
+          "default": 1
+        },
+        "denoise": {
+          "node": "8",
+          "input": "denoise",
+          "from": "params.denoise",
+          "default": 1
+        },
+        "image": {
+          "node": "1",
+          "input": "image",
+          "from": "image",
+          "imageIndex": 0
+        },
+        "unet_name": {
+          "node": "2",
+          "input": "unet_name",
+          "from": "params.unet_name",
+          "default": "seedvr2_3b_int8_convrot.safetensors"
+        },
+        "width": {
+          "node": "4",
+          "input": "width",
+          "from": "params.width",
+          "default": 2048
+        },
+        "height": {
+          "node": "4",
+          "input": "height",
+          "from": "params.height",
+          "default": 1024
+        }
+      },
+      "defaults": {},
+      "presets": {},
+      "parameters": [
+        {
+          "key": "unet_name",
+          "label": "超分模型",
+          "type": "select",
+          "default": "seedvr2_3b_int8_convrot.safetensors",
+          "options": [
+            {
+              "value": "seedvr2_3b_int8_convrot.safetensors",
+              "label": "SeedVR2 3B INT8（推荐，快）"
+            },
+            {
+              "value": "seedvr2_7b_nvfp4.safetensors",
+              "label": "SeedVR2 7B NVFP4（画质更好，需 Blackwell）"
+            }
+          ]
+        },
+        {
+          "key": "width",
+          "label": "输出宽度",
+          "type": "number",
+          "min": 512,
+          "max": 4096,
+          "step": 64,
+          "default": 2048
+        },
+        {
+          "key": "height",
+          "label": "输出高度",
+          "type": "number",
+          "min": 512,
+          "max": 4096,
+          "step": 64,
+          "default": 1024
+        }
+      ],
+      "lora": null,
+      "importedAt": "2026-11-18T02:00:23.550Z",
+      "source": {
+        "kind": "path",
+        "path": "G:\\无限画布\\comfyui-gateway\\workflows\\image-seedvr2-upscale.json"
+      },
+      "label": "SeedVR2 超分"
+    },
+    {
+      "id": "image-qwen21-angle",
+      "name": "image-qwen21-angle",
+      "label": "Qwen Image 2.1 多角度",
+      "type": "image",
+      "description": "Qwen-Image 2.1 新版图像编辑链路 + Qwen Multiangle Camera。本地转视角：水平 0-360、垂直 -30~60、缩放。",
+      "file": "image-qwen21v2-angle.json",
+      "hidden": false,
+      "bindings": {
+        "prompt": {
+          "node": "21",
+          "input": "prompt",
+          "default": "保持主体、颜色、材质和画面风格一致，只改变相机视角与构图。"
+        },
+        "horizontal": {
+          "node": "20",
+          "input": "horizontal_angle",
+          "from": "params.horizontalAngle",
+          "transform": "azimuth360",
+          "default": 0
+        },
+        "vertical": {
+          "node": "20",
+          "input": "vertical_angle",
+          "from": "params.verticalAngle",
+          "transform": "clampElevation",
+          "default": 0
+        },
+        "zoom": {
+          "node": "20",
+          "input": "zoom",
+          "from": "params.zoom",
+          "default": 0,
+          "transform": "zoomPlus10"
+        },
+        "seed": {
+          "node": "456",
+          "input": "noise_seed",
+          "from": "params.seed",
+          "transform": "int",
+          "random": true
+        },
+        "cfg": {
+          "node": "450",
+          "input": "cfg",
+          "from": "params.cfg",
+          "default": 1
+        },
+        "resolution": {
+          "node": "430",
+          "input": "resolution",
+          "from": "params.resolution",
+          "transform": "int",
+          "default": 1024
+        },
+        "refs": {
+          "node": "430",
+          "input": "images",
+          "from": "image",
+          "array": true,
+          "inputPrefix": "images.image_",
+          "indexBase": 1,
+          "min": 1,
+          "max": 1
+        }
+      },
+      "variantLabels": {
+        "scene": "场景人物同转",
+        "character": "只转人物"
+      },
+      "defaultMode": "scene",
+      "variants": {
+        "scene": {
+          "file": "image-qwen21v2-angle.json",
+          "label": "场景人物同转",
+          "description": "新版图像编辑链路：人物和场景一起按新机位重建",
+          "bindings": {
+            "prompt": {
+              "node": "21",
+              "input": "prompt",
+              "default": "保持主体、颜色、材质和画面风格一致，只改变相机视角与构图。"
+            },
+            "horizontal": {
+              "node": "20",
+              "input": "horizontal_angle",
+              "from": "params.horizontalAngle",
+              "transform": "azimuth360",
+              "default": 0
+            },
+            "vertical": {
+              "node": "20",
+              "input": "vertical_angle",
+              "from": "params.verticalAngle",
+              "transform": "clampElevation",
+              "default": 0
+            },
+            "zoom": {
+              "node": "20",
+              "input": "zoom",
+              "from": "params.zoom",
+              "default": 0,
+              "transform": "zoomPlus10"
+            },
+            "seed": {
+              "node": "456",
+              "input": "noise_seed",
+              "from": "params.seed",
+              "transform": "int",
+              "random": true
+            },
+            "cfg": {
+              "node": "450",
+              "input": "cfg",
+              "from": "params.cfg",
+              "default": 1
+            },
+            "resolution": {
+              "node": "430",
+              "input": "resolution",
+              "from": "params.resolution",
+              "transform": "int",
+              "default": 1024
+            },
+            "refs": {
+              "node": "430",
+              "input": "images",
+              "from": "image",
+              "array": true,
+              "inputPrefix": "images.image_",
+              "indexBase": 1,
+              "min": 1,
+              "max": 1
+            }
+          }
+        },
+        "character": {
+          "file": "image-qwen21-angle-character.json",
+          "label": "只转人物",
+          "description": "老链路：只换人物机位，尽量保持背景",
+          "bindings": {
+            "prompt": {
+              "node": "21",
+              "input": "prompt",
+              "default": "保持主体、颜色、材质和画面风格一致，只改变相机视角与构图。"
+            },
+            "horizontal": {
+              "node": "20",
+              "input": "horizontal_angle",
+              "from": "params.horizontalAngle",
+              "transform": "azimuth360",
+              "default": 0
+            },
+            "vertical": {
+              "node": "20",
+              "input": "vertical_angle",
+              "from": "params.verticalAngle",
+              "transform": "clampElevation",
+              "default": 0
+            },
+            "zoom": {
+              "node": "20",
+              "input": "zoom",
+              "from": "params.zoom",
+              "default": 0,
+              "transform": "zoomPlus10"
+            },
+            "seed": {
+              "node": "7",
+              "input": "noise_seed",
+              "from": "params.seed",
+              "transform": "int",
+              "random": true
+            },
+            "cfg": {
+              "node": "6",
+              "input": "cfg",
+              "from": "params.cfg",
+              "default": 1
+            },
+            "resolution": {
+              "node": "5",
+              "input": "resolution",
+              "from": "params.resolution",
+              "transform": "int",
+              "default": 1024
+            },
+            "refs": {
+              "node": "5",
+              "input": "images",
+              "from": "image",
+              "array": true,
+              "inputPrefix": "images.image_",
+              "indexBase": 1,
+              "min": 1,
+              "max": 1
+            }
+          }
+        }
+      },
+      "variantModes": [
+        "scene",
+        "character"
+      ],
+      "category": "image"
+    },
+    {
+      "id": "image-depth-map",
+      "name": "image-depth-map",
+      "type": "image",
+      "category": "depth",
+      "description": "Depth Anything 3 单图深度估计，输出灰度深度图",
+      "file": "image-depth-map.json",
+      "bindings": {
+        "image": {
+          "node": "1",
+          "input": "image",
+          "from": "image",
+          "imageIndex": 0
+        },
+        "model_name": {
+          "node": "2",
+          "input": "model_name",
+          "from": "params.model_name",
+          "default": "depth_anything_3_small.safetensors"
+        },
+        "resolution": {
+          "node": "2",
+          "input": "resolution",
+          "from": "params.resolution",
+          "default": 504
+        },
+        "normalization": {
+          "node": "2",
+          "input": "normalization",
+          "from": "params.normalization",
+          "default": "v2_style"
+        },
+        "invert": {
+          "node": "2",
+          "input": "invert",
+          "from": "params.invert",
+          "default": false
+        }
+      },
+      "defaults": {},
+      "presets": {},
+      "parameters": [
+        {
+          "key": "resolution",
+          "label": "检测精度",
+          "type": "select",
+          "default": 504,
+          "options": [
+            {
+              "value": 364,
+              "label": "快速 (364)"
+            },
+            {
+              "value": 504,
+              "label": "标准 (504)"
+            },
+            {
+              "value": 728,
+              "label": "精细 (728)"
+            }
+          ]
+        },
+        {
+          "key": "normalization",
+          "label": "深度映射",
+          "type": "select",
+          "default": "v2_style",
+          "options": [
+            {
+              "value": "v2_style",
+              "label": "均衡"
+            },
+            {
+              "value": "min_max",
+              "label": "高对比"
+            }
+          ]
+        },
+        {
+          "key": "invert",
+          "label": "反转（近处为白）",
+          "type": "boolean",
+          "default": false
+        }
+      ],
+      "availability": {
+        "available": true
+      }
+    },
+    {
+      "id": "image-krea2-outpaint",
+      "name": "image-krea2-outpaint",
+      "type": "image",
+      "category": "edit",
+      "description": "Krea2 扩图：垫底板后向四周自然延展，保持原画面内容不变",
+      "file": "image-krea2-outpaint.json",
+      "bindings": {
+        "image": {
+          "node": "50",
+          "input": "image",
+          "from": "image",
+          "imageIndex": 0
+        },
+        "prompt": {
+          "node": "10",
+          "input": "text",
+          "from": "prompt",
+          "default": "seamless natural extension of the surrounding scene, consistent lighting and perspective, ultra detailed"
+        },
+        "seed": {
+          "node": "2",
+          "input": "seed",
+          "random": true
+        },
+        "steps": {
+          "node": "2",
+          "input": "steps",
+          "from": "params.steps",
+          "default": 6
+        },
+        "pad_left": {
+          "node": "60",
+          "input": "left",
+          "from": "params.left",
+          "default": 160
+        },
+        "pad_top": {
+          "node": "60",
+          "input": "top",
+          "from": "params.top",
+          "default": 160
+        },
+        "pad_right": {
+          "node": "60",
+          "input": "right",
+          "from": "params.right",
+          "default": 160
+        },
+        "pad_bottom": {
+          "node": "60",
+          "input": "bottom",
+          "from": "params.bottom",
+          "default": 160
+        },
+        "feathering": {
+          "node": "60",
+          "input": "feathering",
+          "from": "params.feathering",
+          "default": 40
+        }
+      },
+      "defaults": {},
+      "presets": {},
+      "parameters": [
+        {
+          "key": "left",
+          "label": "左扩",
+          "type": "number",
+          "default": 160,
+          "min": 0,
+          "max": 1024
+        },
+        {
+          "key": "right",
+          "label": "右扩",
+          "type": "number",
+          "default": 160,
+          "min": 0,
+          "max": 1024
+        },
+        {
+          "key": "top",
+          "label": "上扩",
+          "type": "number",
+          "default": 160,
+          "min": 0,
+          "max": 1024
+        },
+        {
+          "key": "bottom",
+          "label": "下扩",
+          "type": "number",
+          "default": 160,
+          "min": 0,
+          "max": 1024
+        },
+        {
+          "key": "feathering",
+          "label": "羽化",
+          "type": "number",
+          "default": 40,
+          "min": 0,
+          "max": 200
+        },
+        {
+          "key": "steps",
+          "label": "步数",
+          "type": "number",
+          "default": 6,
+          "min": 1,
+          "max": 30
+        }
+      ],
+      "availability": {
+        "available": true
+      }
+    },
+    {
+      "id": "image-qwen21-outpaint",
+      "name": "image-qwen21-outpaint",
+      "type": "image",
+      "category": "image",
+      "description": "",
+      "file": "image-qwen21-outpaint.json",
+      "bindings": {
+        "seed": {
+          "node": "16",
+          "input": "noise_seed",
+          "random": true
+        },
+        "image": {
+          "node": "25",
+          "input": "image",
+          "from": "image",
+          "imageIndex": 0
+        },
+        "prompt": {
+          "node": "15",
+          "input": "prompt"
+        }
+      },
+      "defaults": {},
+      "presets": {},
+      "parameters": [],
+      "lora": null,
+      "importedAt": "2026-11-20T13:48:35.160Z",
+      "source": {
+        "kind": "path",
+        "path": "G:\\无限画布\\comfyui-gateway\\workflows\\image-qwen21-outpaint.json"
+      }
+    },
+    {
+      "id": "video-image-minimax-h3-kook-2",
+      "name": "video-image-minimax-h3-kook-2",
+      "type": "video",
+      "category": "video",
+      "description": "",
+      "file": "video-image-minimax-h3-kook-2.json",
+      "bindings": {
+        "seed": {
+          "node": "63",
+          "input": "seed",
+          "random": true
+        },
+        "steps": {
+          "node": "63",
+          "input": "steps",
+          "from": "quality.steps",
+          "default": 6
+        },
+        "cfg": {
+          "node": "63",
+          "input": "cfg",
+          "from": "quality.cfg",
+          "default": 1
+        },
+        "width": {
+          "node": "54",
+          "input": "width",
+          "from": "size.width",
+          "default": 768,
+          "transform": "snap32"
+        },
+        "height": {
+          "node": "54",
+          "input": "height",
+          "from": "size.height",
+          "default": 1344,
+          "transform": "snap32"
+        }
+      },
+      "defaults": {},
+      "presets": {},
+      "parameters": [],
+      "lora": null,
+      "importedAt": "2026-11-27T18:00:31.671Z",
+      "source": {
+        "kind": "path",
+        "path": "G:\\_ref-mori-legacy\\comfyui-gateway\\workflows\\image-minimax-h3-kook.json"
+      }
+    },
+    {
+      "id": "image-qwen21-angle-character",
+      "name": "image-qwen21-angle-character",
+      "type": "image",
+      "category": "image",
+      "description": "",
+      "file": "image-qwen21-angle-character.json",
+      "bindings": {
+        "seed": {
+          "node": "7",
+          "input": "noise_seed",
+          "random": true
+        }
+      },
+      "defaults": {},
+      "presets": {},
+      "parameters": [],
+      "lora": null,
+      "importedAt": "2026-12-07T18:28:56.494Z",
+      "source": {
+        "kind": "path",
+        "path": "G:\\_ref-mori-legacy\\comfyui-gateway\\workflows\\image-qwen21-angle-character.json"
+      }
+    },
+    {
+      "id": "image-qwen21-edit",
+      "name": "image-qwen21-edit",
+      "type": "image",
+      "category": "image",
+      "description": "",
+      "file": "image-qwen21-edit.json",
+      "bindings": {
+        "batch": {
+          "node": "445",
+          "input": "batch_size",
+          "from": "count",
+          "default": 1
+        },
+        "seed": {
+          "node": "456",
+          "input": "noise_seed",
+          "random": true
+        },
+        "image": {
+          "node": "425",
+          "input": "image",
+          "from": "image",
+          "imageIndex": 0
+        },
+        "image2": {
+          "node": "431",
+          "input": "image",
+          "from": "image",
+          "imageIndex": 1
+        },
+        "prompt": {
+          "node": "430",
+          "input": "prompt"
+        }
+      },
+      "defaults": {},
+      "presets": {},
+      "parameters": [],
+      "lora": null,
+      "importedAt": "2026-12-07T18:28:56.514Z",
+      "source": {
+        "kind": "path",
+        "path": "G:\\_ref-mori-legacy\\comfyui-gateway\\workflows\\image-qwen21-edit.json"
+      }
+    },
+    {
+      "id": "image-qwen21-remove",
+      "name": "image-qwen21-remove",
+      "type": "image",
+      "category": "image",
+      "description": "",
+      "file": "image-qwen21-remove.json",
+      "bindings": {
+        "seed": {
+          "node": "10",
+          "input": "noise_seed",
+          "random": true
+        },
+        "image": {
+          "node": "13",
+          "input": "image",
+          "from": "image",
+          "imageIndex": 0
+        },
+        "prompt": {
+          "node": "4",
+          "input": "prompt"
+        }
+      },
+      "defaults": {},
+      "presets": {},
+      "parameters": [],
+      "lora": null,
+      "importedAt": "2026-12-07T18:28:56.534Z",
+      "source": {
+        "kind": "path",
+        "path": "G:\\_ref-mori-legacy\\comfyui-gateway\\workflows\\image-qwen21-remove.json"
+      }
+    },
+    {
+      "id": "image-qwen21-repaint",
+      "name": "image-qwen21-repaint",
+      "type": "image",
+      "category": "image",
+      "description": "",
+      "file": "image-qwen21-repaint.json",
+      "bindings": {
+        "seed": {
+          "node": "364",
+          "input": "noise_seed",
+          "random": true
+        },
+        "image": {
+          "node": "369",
+          "input": "image",
+          "from": "image",
+          "imageIndex": 0
+        },
+        "image2": {
+          "node": "526",
+          "input": "image",
+          "from": "image",
+          "imageIndex": 1
+        },
+        "prompt": {
+          "node": "255",
+          "input": "prompt"
+        }
+      },
+      "defaults": {},
+      "presets": {},
+      "parameters": [],
+      "lora": null,
+      "importedAt": "2026-12-07T18:28:56.555Z",
+      "source": {
+        "kind": "path",
+        "path": "G:\\_ref-mori-legacy\\comfyui-gateway\\workflows\\image-qwen21-repaint.json"
+      }
+    },
+    {
+      "id": "image-qwen21-upscale",
+      "name": "image-qwen21-upscale",
+      "type": "image",
+      "category": "image",
+      "description": "",
+      "file": "image-qwen21-upscale.json",
+      "bindings": {
+        "width": {
+          "node": "5",
+          "input": "width",
+          "from": "size.width",
+          "default": 1024
+        },
+        "height": {
+          "node": "5",
+          "input": "height",
+          "from": "size.height",
+          "default": 1024
+        },
+        "batch": {
+          "node": "5",
+          "input": "batch_size",
+          "from": "count",
+          "default": 1
+        },
+        "seed": {
+          "node": "8",
+          "input": "noise_seed",
+          "random": true
+        },
+        "image": {
+          "node": "17",
+          "input": "image",
+          "from": "image",
+          "imageIndex": 0
+        },
+        "prompt": {
+          "node": "4",
+          "input": "prompt"
+        }
+      },
+      "defaults": {},
+      "presets": {},
+      "parameters": [],
+      "lora": null,
+      "importedAt": "2026-12-07T18:28:56.574Z",
+      "source": {
+        "kind": "path",
+        "path": "G:\\_ref-mori-legacy\\comfyui-gateway\\workflows\\image-qwen21-upscale.json"
+      }
+    },
+    {
+      "id": "image-krea2-areas",
+      "name": "image-krea2-areas",
+      "type": "image",
+      "category": "image",
+      "description": "",
+      "file": "image-krea2-areas.json",
+      "bindings": {
+        "prompt": {
+          "node": "10",
+          "input": "text"
+        },
+        "negative": {
+          "node": "11",
+          "input": "text",
+          "default": ""
+        },
+        "width": {
+          "node": "32",
+          "input": "width",
+          "from": "size.width",
+          "default": 832
+        },
+        "height": {
+          "node": "32",
+          "input": "height",
+          "from": "size.height",
+          "default": 1216
+        },
+        "batch": {
+          "node": "32",
+          "input": "batch_size",
+          "from": "count",
+          "default": 1
+        },
+        "seed": {
+          "node": "2",
+          "input": "seed",
+          "random": true
+        },
+        "steps": {
+          "node": "2",
+          "input": "steps",
+          "from": "quality.steps",
+          "default": 3
+        },
+        "cfg": {
+          "node": "2",
+          "input": "cfg",
+          "from": "quality.cfg",
+          "default": 1
+        }
+      },
+      "defaults": {},
+      "presets": {},
+      "parameters": [],
+      "lora": null,
+      "importedAt": "2026-12-07T18:59:46.294Z",
+      "source": {
+        "kind": "path",
+        "path": "G:\\_ref-mori-legacy\\comfyui-gateway\\workflows\\image-krea2-areas.json"
+      }
+    },
+    {
+      "id": "image-krea2-360-i2i",
+      "name": "image-krea2-360-i2i",
+      "label": "Krea2 360 全景（图生）",
+      "type": "image",
+      "description": "单图扩成 360° 等距柱状（ERP）全景，固定 2:1。需搭配「全景」分组的 Krea2 360 扩图 LoRA。",
+      "file": "image-krea2-360-i2i.json",
+      "lora": {
+        "filter": "krea2|SinoX|绝区零|风格|巨构|N4W|全景|360"
+      },
+      "bindings": {
+        "prompt": {
+          "node": "10",
+          "input": "text"
+        },
+        "negative": {
+          "node": "11",
+          "input": "text"
+        },
+        "refs": {
+          "node": "50",
+          "input": "image",
+          "from": "image",
+          "required": true
+        },
+        "width": {
+          "node": "60",
+          "input": "width",
+          "from": "size.width",
+          "transform": "snap16",
+          "default": 2048
+        },
+        "height": {
+          "node": "60",
+          "input": "height",
+          "from": "size.height",
+          "transform": "snap16",
+          "default": 1024
+        },
+        "seed": {
+          "node": "2",
+          "input": "seed",
+          "from": "params.seed",
+          "transform": "int",
+          "random": true
+        },
+        "steps": {
+          "node": "2",
+          "input": "steps",
+          "from": "params.steps",
+          "default": 4
+        },
+        "denoise": {
+          "node": "2",
+          "input": "denoise",
+          "from": "params.denoise",
+          "default": 0.85
+        }
+      },
+      "parameters": [
+        {
+          "key": "seed",
+          "label": "种子",
+          "type": "number",
+          "min": 1,
+          "max": 2147483647,
+          "step": 1
+        },
+        {
+          "key": "steps",
+          "label": "步数",
+          "type": "number",
+          "min": 2,
+          "max": 12,
+          "step": 1
+        },
+        {
+          "key": "denoise",
+          "label": "重绘强度",
+          "type": "number",
+          "min": 0.1,
+          "max": 1,
+          "step": 0.05,
+          "default": 0.85,
+          "description": "0.6 保留原图较多 / 0.85 重新构想全景 / 0.95 几乎全新"
+        }
+      ],
+      "source": "krea2-360"
+    },
+    {
+      "id": "image-krea2-360-t2i",
+      "name": "image-krea2-360-t2i",
+      "label": "Krea2 360 全景（文生）",
+      "type": "image",
+      "description": "文生 360° 等距柱状（ERP）全景，固定 2:1。需搭配「全景」分组的 Krea2 360 LoRA 使用。",
+      "file": "image-krea2-360-t2i.json",
+      "lora": {
+        "filter": "krea2|SinoX|绝区零|风格|巨构|N4W|全景|360"
+      },
+      "bindings": {
+        "prompt": {
+          "node": "10",
+          "input": "text"
+        },
+        "negative": {
+          "node": "11",
+          "input": "text"
+        },
+        "width": {
+          "node": "32",
+          "input": "width",
+          "from": "size.width",
+          "transform": "snap16",
+          "default": 2048
+        },
+        "height": {
+          "node": "32",
+          "input": "height",
+          "from": "size.height",
+          "transform": "snap16",
+          "default": 1024
+        },
+        "seed": {
+          "node": "2",
+          "input": "seed",
+          "from": "params.seed",
+          "transform": "int",
+          "random": true
+        },
+        "steps": {
+          "node": "2",
+          "input": "steps",
+          "from": "params.steps",
+          "default": 4
+        }
+      },
+      "parameters": [
+        {
+          "key": "seed",
+          "label": "种子",
+          "type": "number",
+          "min": 1,
+          "max": 2147483647,
+          "step": 1
+        },
+        {
+          "key": "steps",
+          "label": "步数",
+          "type": "number",
+          "min": 2,
+          "max": 12,
+          "step": 1
+        }
+      ],
+      "source": "krea2-360"
+    },
+    {
+      "id": "image-idol-3d",
+      "name": "image-idol-3d",
+      "type": "image",
+      "category": "image",
+      "description": "",
+      "file": "image-idol-3d.json",
+      "bindings": {
+        "seed": {
+          "node": "10",
+          "input": "seed",
+          "random": true
+        },
+        "steps": {
+          "node": "10",
+          "input": "steps",
+          "from": "quality.steps",
+          "default": 50
+        },
+        "cfg": {
+          "node": "10",
+          "input": "cfg",
+          "from": "quality.cfg",
+          "default": 4
+        },
+        "denoise": {
+          "node": "10",
+          "input": "denoise",
+          "from": "params.denoise",
+          "default": 1
+        },
+        "image": {
+          "node": "1",
+          "input": "image",
+          "from": "image",
+          "imageIndex": 0
+        }
+      },
+      "defaults": {},
+      "presets": {},
+      "parameters": [],
+      "lora": null,
+      "importedAt": "2026-12-18T06:34:47.205Z",
+      "source": {
+        "kind": "path",
+        "path": "G:\\_ref-mori-legacy\\comfyui-gateway\\workflows\\image-idol-3d.json"
+      }
+    },
+    {
+      "id": "image-pixal3d-fast",
+      "name": "image-pixal3d-fast",
+      "type": "image",
+      "category": "image",
+      "description": "",
+      "file": "image-pixal3d-fast.json",
+      "bindings": {
+        "seed": {
+          "node": "3",
+          "input": "seed",
+          "random": true
+        },
+        "steps": {
+          "node": "3",
+          "input": "steps",
+          "from": "quality.steps",
+          "default": 8
+        },
+        "cfg": {
+          "node": "3",
+          "input": "cfg",
+          "from": "quality.cfg",
+          "default": 7.5
+        },
+        "denoise": {
+          "node": "3",
+          "input": "denoise",
+          "from": "params.denoise",
+          "default": 1
+        },
+        "image": {
+          "node": "122",
+          "input": "image",
+          "from": "image",
+          "imageIndex": 0
+        },
+        "removeBackground": {
+          "node": "248",
+          "input": "switch",
+          "from": "params.removeBackground",
+          "default": false
+        },
+        "fov": {
+          "node": "298",
+          "input": "camera_angle_x",
+          "from": "params.fov",
+          "default": 49.13
+        }
+      },
+      "defaults": {},
+      "presets": {},
+      "parameters": [],
+      "lora": null,
+      "importedAt": "2026-12-18T06:34:47.222Z",
+      "source": {
+        "kind": "path",
+        "path": "G:\\_ref-mori-legacy\\comfyui-gateway\\workflows\\image-pixal3d-fast.json"
+      }
+    },
+    {
+      "id": "image-pixal3d-ultra",
+      "name": "image-pixal3d-ultra",
+      "type": "image",
+      "category": "image",
+      "description": "",
+      "file": "image-pixal3d-ultra.json",
+      "bindings": {
+        "seed": {
+          "node": "3",
+          "input": "seed",
+          "random": true
+        },
+        "steps": {
+          "node": "3",
+          "input": "steps",
+          "from": "quality.steps",
+          "default": 4
+        },
+        "cfg": {
+          "node": "3",
+          "input": "cfg",
+          "from": "quality.cfg",
+          "default": 7.5
+        },
+        "denoise": {
+          "node": "3",
+          "input": "denoise",
+          "from": "params.denoise",
+          "default": 1
+        },
+        "image": {
+          "node": "122",
+          "input": "image",
+          "from": "image",
+          "imageIndex": 0
+        },
+        "removeBackground": {
+          "node": "248",
+          "input": "switch",
+          "from": "params.removeBackground",
+          "default": false
+        },
+        "fov": {
+          "node": "298",
+          "input": "camera_angle_x",
+          "from": "params.fov",
+          "default": 49.13
+        }
+      },
+      "defaults": {},
+      "presets": {},
+      "parameters": [],
+      "lora": null,
+      "importedAt": "2026-12-18T06:34:47.239Z",
+      "source": {
+        "kind": "path",
+        "path": "G:\\_ref-mori-legacy\\comfyui-gateway\\workflows\\image-pixal3d-ultra.json"
+      }
+    },
+    {
+      "id": "image-pixal3d",
+      "name": "image-pixal3d",
+      "type": "image",
+      "category": "image",
+      "description": "",
+      "file": "image-pixal3d.json",
+      "bindings": {
+        "seed": {
+          "node": "3",
+          "input": "seed",
+          "random": true
+        },
+        "steps": {
+          "node": "3",
+          "input": "steps",
+          "from": "quality.steps",
+          "default": 12
+        },
+        "cfg": {
+          "node": "3",
+          "input": "cfg",
+          "from": "quality.cfg",
+          "default": 7.5
+        },
+        "denoise": {
+          "node": "3",
+          "input": "denoise",
+          "from": "params.denoise",
+          "default": 1
+        },
+        "image": {
+          "node": "122",
+          "input": "image",
+          "from": "image",
+          "imageIndex": 0
+        },
+        "removeBackground": {
+          "node": "248",
+          "input": "switch",
+          "from": "params.removeBackground",
+          "default": false
+        },
+        "fov": {
+          "node": "298",
+          "input": "camera_angle_x",
+          "from": "params.fov",
+          "default": 49.13
+        }
+      },
+      "defaults": {},
+      "presets": {},
+      "parameters": [],
+      "lora": null,
+      "importedAt": "2026-12-18T06:34:47.255Z",
+      "source": {
+        "kind": "path",
+        "path": "G:\\_ref-mori-legacy\\comfyui-gateway\\workflows\\image-pixal3d.json"
+      }
+    },
+    {
+      "id": "image-sharp",
+      "name": "image-sharp",
+      "type": "image",
+      "category": "image",
+      "description": "Apple SHARP image to 3D Gaussian Splat",
+      "file": "image-sharp.json",
+      "bindings": {
+        "image": {
+          "node": "1",
+          "input": "image",
+          "from": "image",
+          "imageIndex": 0
+        },
+        "focal_length_mm": {
+          "node": "3",
+          "input": "focal_length_mm",
+          "from": "params.focal_length_mm",
+          "default": 30
+        }
+      },
+      "defaults": {},
+      "presets": {},
+      "parameters": [],
+      "lora": null,
+      "importedAt": "2026-12-19T14:37:49.971Z",
+      "source": {
+        "kind": "path",
+        "path": "G:/_ref-mori-legacy/comfyui-gateway/workflows/image-sharp.json"
+      }
+    },
+    {
+      "id": "image-qwen21-inpaint",
+      "name": "image-qwen21-inpaint",
+      "type": "image",
+      "category": "redraw",
+      "description": "",
+      "file": "image-qwen21-inpaint.json",
+      "bindings": {
+        "seed": {
+          "node": "9",
+          "input": "noise_seed",
+          "random": true
+        },
+        "image": {
+          "node": "1",
+          "input": "image",
+          "from": "image",
+          "imageIndex": 0
+        },
+        "image2": {
+          "node": "2",
+          "input": "image",
+          "from": "image",
+          "imageIndex": 1
+        },
+        "prompt": {
+          "node": "7",
+          "input": "prompt"
+        }
+      },
+      "defaults": {},
+      "presets": {},
+      "parameters": [],
+      "lora": null,
+      "importedAt": "2026-12-19T17:43:07.516Z",
+      "source": {
+        "kind": "path",
+        "path": "G:\\_ref-mori-legacy\\comfyui-gateway\\workflows\\image-qwen21-inpaint.json"
+      }
+    }
+  ]
+}

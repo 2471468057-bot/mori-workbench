@@ -1,0 +1,50 @@
+{
+  "1": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "input.png"
+    },
+    "_meta": {
+      "title": "Load Image"
+    }
+  },
+  "2": {
+    "class_type": "LoadSharpModel",
+    "inputs": {
+      "precision": "auto"
+    },
+    "_meta": {
+      "title": "Load SHARP Model"
+    }
+  },
+  "3": {
+    "class_type": "SharpPredict",
+    "inputs": {
+      "model": [
+        "2",
+        0
+      ],
+      "image": [
+        "1",
+        0
+      ],
+      "focal_length_mm": 30,
+      "output_prefix": "sharp"
+    },
+    "_meta": {
+      "title": "SHARP Predict"
+    }
+  },
+  "4": {
+    "class_type": "PreviewGaussianSharp",
+    "inputs": {
+      "ply_path": [
+        "3",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Preview Gaussian"
+    }
+  }
+}

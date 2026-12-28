@@ -17,6 +17,7 @@ mod canvas_bridge;
 mod download;
 mod llama;
 mod api_tasks;
+mod builtin;
 mod doubao_cli;
 
 #[cfg(windows)]
@@ -583,6 +584,9 @@ fn main() {
             open_detail,
             comfy_launch_backend,
             comfy_probe,
+            builtin::builtin_components_status,
+            builtin::builtin_install_component,
+            builtin::builtin_install_progress,
             dsh_bridge::dsh_start,
             dsh_bridge::dsh_poll,
             dsh_bridge::dsh_request,

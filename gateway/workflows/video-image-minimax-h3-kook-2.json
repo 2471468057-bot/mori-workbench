@@ -1,0 +1,156 @@
+{
+  "35": {
+    "class_type": "UnetLoaderGGUF",
+    "inputs": {
+      "unet_name": "MiniMax-H3-Image-Pruned-Q2_K.gguf"
+    }
+  },
+  "36": {
+    "class_type": "CLIPLoaderGGUF",
+    "inputs": {
+      "clip_name": "Qwen3vl_32b_h3-Q3_K_M.gguf",
+      "type": "minimax"
+    }
+  },
+  "38": {
+    "class_type": "PrimitiveStringMultiline",
+    "inputs": {
+      "value": "Create a retro-modern, high-saturation disco-pop fashion editorial. A poised female model stands in a mirrored disco hall."
+    }
+  },
+  "39": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "minimax_h3_video_vae_fp16.safetensors"
+    }
+  },
+  "40": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen3.5_9b_w4a8_gptq.safetensors",
+      "type": "minimax",
+      "device": "default"
+    }
+  },
+  "41": {
+    "class_type": "ComfySwitchNode",
+    "inputs": {
+      "switch": true,
+      "on_true": [
+        "51",
+        0
+      ],
+      "on_false": [
+        "38",
+        0
+      ]
+    }
+  },
+  "50": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "63",
+        0
+      ],
+      "vae": [
+        "39",
+        0
+      ]
+    }
+  },
+  "51": {
+    "class_type": "TextGenerateV2",
+    "inputs": {
+      "clip": [
+        "40",
+        0
+      ],
+      "prompt": [
+        "38",
+        0
+      ],
+      "max_length": 1536,
+      "sampling_mode": "off",
+      "thinking": true,
+      "use_default_template": true,
+      "mtp": "auto"
+    }
+  },
+  "54": {
+    "class_type": "MiniMaxH3ImageConditioning",
+    "inputs": {
+      "clip": [
+        "36",
+        0
+      ],
+      "vae": [
+        "39",
+        0
+      ],
+      "prompt": [
+        "41",
+        0
+      ],
+      "width": 768,
+      "height": 1344
+    }
+  },
+  "57": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "50",
+        0
+      ],
+      "filename_prefix": "KOOKAIGC-MinimaxH3-"
+    }
+  },
+  "62": {
+    "class_type": "ConditioningZeroOut",
+    "inputs": {
+      "conditioning": [
+        "54",
+        0
+      ]
+    }
+  },
+  "63": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": [
+        "77",
+        0
+      ],
+      "positive": [
+        "54",
+        0
+      ],
+      "negative": [
+        "62",
+        0
+      ],
+      "latent_image": [
+        "54",
+        1
+      ],
+      "seed": 93207820856663,
+      "steps": 6,
+      "cfg": 1,
+      "sampler_name": "lcm",
+      "scheduler": "sgm_uniform",
+      "denoise": 1
+    }
+  },
+  "77": {
+    "class_type": "LoraLoaderModelOnly",
+    "inputs": {
+      "model": [
+        "35",
+        0
+      ],
+      "lora_name": "KOOK-Minimax-H3-image-尘星.safetensors",
+      "strength_model": 1
+    }
+  }
+}

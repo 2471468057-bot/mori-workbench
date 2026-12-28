@@ -1,0 +1,356 @@
+{
+  "1": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "Qwen-image-2.1\\qwen-image-2.1-turbo-int8_convrot.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "2": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen3vl_8b_w4a8.safetensors",
+      "type": "qwen_image",
+      "device": "default"
+    }
+  },
+  "3": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "qwen_image_2.1_vae_bf16.safetensors"
+    }
+  },
+  "4": {
+    "class_type": "LoraLoaderModelOnly",
+    "inputs": {
+      "model": [
+        "26",
+        0
+      ],
+      "lora_name": "Qwen-image-2.1\\Qwen2.1_扩图_GH_3750.safetensors",
+      "strength_model": 0.7
+    }
+  },
+  "5": {
+    "class_type": "PrimitiveStringMultiline",
+    "inputs": {
+      "value": "移除图像中的灰色区域，无缝自然延展为完整图像。"
+    }
+  },
+  "6": {
+    "class_type": "GoohaiUniversalSlider",
+    "inputs": {
+      "value": 2560,
+      "类型": "int",
+      "值": 0.75
+    }
+  },
+  "7": {
+    "class_type": "孤海外补画板可视化",
+    "inputs": {
+      "图像": [
+        "25",
+        0
+      ],
+      "遮罩": [
+        "25",
+        1
+      ],
+      "单位": "百分比",
+      "左": 20,
+      "右": 20,
+      "上": 20,
+      "下": 20,
+      "最大输出长边": 0,
+      "整除数": 0,
+      "外补颜色": "#808080"
+    }
+  },
+  "8": {
+    "class_type": "GH_MaskCropV2",
+    "inputs": {
+      "图像": [
+        "7",
+        0
+      ],
+      "遮罩": [
+        "7",
+        1
+      ],
+      "扩展系数上": [
+        "11",
+        1
+      ],
+      "扩展系数下": [
+        "11",
+        1
+      ],
+      "扩展系数左": [
+        "11",
+        3
+      ],
+      "扩展系数右": [
+        "11",
+        3
+      ],
+      "启用": false,
+      "模式": "原像素",
+      "宽度": 1024,
+      "高度": 1024,
+      "填充": 0,
+      "遮罩填充": false,
+      "输出尺寸": "原像素",
+      "自定义宽": 1024,
+      "自定义高": 1024,
+      "倍数取整": 8
+    }
+  },
+  "9": {
+    "class_type": "数学运算_孤海",
+    "inputs": {
+      "a": [
+        "6",
+        0
+      ],
+      "b": [
+        "10",
+        0
+      ],
+      "值1": "",
+      "值2": ""
+    }
+  },
+  "10": {
+    "class_type": "长边短边",
+    "inputs": {
+      "图像": [
+        "8",
+        1
+      ]
+    }
+  },
+  "11": {
+    "class_type": "数学运算_孤海",
+    "inputs": {
+      "a": [
+        "12",
+        1
+      ],
+      "b": [
+        "12",
+        2
+      ],
+      "c": [
+        "12",
+        3
+      ],
+      "d": [
+        "12",
+        4
+      ],
+      "值1": "",
+      "值2": ""
+    }
+  },
+  "12": {
+    "class_type": "孤海遮罩分析",
+    "inputs": {
+      "遮罩": [
+        "7",
+        1
+      ],
+      "上扩百分比": 20,
+      "下扩百分比": 20,
+      "左扩百分比": 20,
+      "右扩百分比": 20
+    }
+  },
+  "13": {
+    "class_type": "图像缩放V2_孤海",
+    "inputs": {
+      "图像": [
+        "8",
+        1
+      ],
+      "将边缩放到": [
+        "9",
+        0
+      ],
+      "宽度": 512,
+      "高度": 512,
+      "缩放方法": "按长边等比例",
+      "缩放插值": "Lanczos",
+      "固定方向": "居中",
+      "执行条件": "总是",
+      "整除数": 0,
+      "填充颜色": "#364254",
+      "缩放模式": "裁剪"
+    }
+  },
+  "14": {
+    "class_type": "BasicGuider",
+    "inputs": {
+      "model": [
+        "4",
+        0
+      ],
+      "conditioning": [
+        "15",
+        0
+      ]
+    }
+  },
+  "15": {
+    "class_type": "TextEncodeQwenImage21GH",
+    "inputs": {
+      "clip": [
+        "2",
+        0
+      ],
+      "vae": [
+        "3",
+        0
+      ],
+      "image_01": [
+        "13",
+        0
+      ],
+      "prompt": "",
+      "latent_width": [
+        "13",
+        1
+      ],
+      "latent_height": [
+        "13",
+        2
+      ],
+      "resolution": 1024,
+      "negative_prompt": "",
+      "填充模式": "填充",
+      "对齐": "自动",
+      "mode": "填充",
+      "ref_image_size": "自动"
+    }
+  },
+  "16": {
+    "class_type": "RandomNoise",
+    "inputs": {
+      "noise_seed": 425258813480536
+    }
+  },
+  "17": {
+    "class_type": "GH_CropRestore",
+    "inputs": {
+      "接缝": [
+        "8",
+        0
+      ],
+      "裁剪图像": [
+        "21",
+        0
+      ],
+      "context": 3,
+      "feather": 3,
+      "扩展": 1,
+      "遮罩扩展百分比": 5,
+      "遮罩羽化百分比": 5
+    }
+  },
+  "18": {
+    "class_type": "KSamplerSelect",
+    "inputs": {
+      "sampler_name": "euler"
+    }
+  },
+  "19": {
+    "class_type": "ManualSigmas",
+    "inputs": {
+      "sigmas": "1.0, 0.978453, 0.95418, 0.926626, 0.89508, 0.845148, 0.704534, 0.414568, 0.0"
+    }
+  },
+  "20": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "17",
+        0
+      ],
+      "filename_prefix": "YZ扩图-%date:yyyyMMddhhmmss%"
+    }
+  },
+  "21": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "22",
+        0
+      ],
+      "vae": [
+        "3",
+        0
+      ]
+    }
+  },
+  "22": {
+    "class_type": "SamplerCustomAdvanced",
+    "inputs": {
+      "noise": [
+        "16",
+        0
+      ],
+      "guider": [
+        "14",
+        0
+      ],
+      "sampler": [
+        "18",
+        0
+      ],
+      "sigmas": [
+        "19",
+        0
+      ],
+      "latent_image": [
+        "15",
+        2
+      ]
+    }
+  },
+  "23": {
+    "class_type": "PrimitiveStringMultiline",
+    "inputs": {
+      "value": ""
+    }
+  },
+  "24": {
+    "class_type": "easy promptConcat",
+    "inputs": {
+      "prompt1": [
+        "5",
+        0
+      ],
+      "prompt2": [
+        "23",
+        0
+      ]
+    }
+  },
+  "25": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "27c21a242449365e3fa6644b5879b88d_tplv-be4g95zd3a-448x448-6b43e33c.jpeg",
+      "upload": "image"
+    }
+  },
+  "26": {
+    "class_type": "QwenImage21Cache",
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "device": "auto",
+      "dtype": "default"
+    }
+  }
+}

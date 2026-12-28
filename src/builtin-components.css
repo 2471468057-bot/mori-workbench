@@ -1,0 +1,123 @@
+/* 设置页「内置组件」面板 */
+
+.mori-builtin-host {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.mori-builtin-path {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  font-size: 11px;
+  color: rgba(236, 236, 238, 0.45);
+  word-break: break-all;
+}
+.mori-builtin-path b {
+  flex: 0 0 auto;
+  font-weight: 500;
+  color: rgba(236, 236, 238, 0.62);
+}
+
+.mori-builtin-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.035);
+}
+.mori-builtin-row.is-installed {
+  border-color: rgba(110, 231, 168, 0.22);
+}
+
+.mori-builtin-info {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.mori-builtin-info b {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: #ececee;
+}
+.mori-builtin-info small {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: rgba(236, 236, 238, 0.45);
+}
+
+.mori-builtin-badge {
+  flex: 0 0 auto;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 10px;
+  color: rgba(236, 236, 238, 0.55);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.mori-builtin-badge.is-ok {
+  color: #a7f3c9;
+  background: rgba(110, 231, 168, 0.12);
+  border-color: rgba(110, 231, 168, 0.3);
+}
+
+.mori-builtin-btn {
+  flex: 0 0 auto;
+  height: 30px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 0;
+  background: linear-gradient(135deg, #5b7cff, #7c5cff);
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.mori-builtin-btn:hover:not(:disabled) { filter: brightness(1.1); }
+.mori-builtin-btn:disabled { opacity: 0.5; cursor: default; }
+
+.mori-builtin-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(91, 124, 255, 0.08);
+  border: 1px solid rgba(91, 124, 255, 0.22);
+}
+.mori-builtin-progress-track {
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.mori-builtin-progress-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #5b7cff, #7c5cff);
+  transition: width 0.3s ease;
+}
+.mori-builtin-progress-text {
+  font-size: 11px;
+  color: rgba(236, 236, 238, 0.72);
+  word-break: break-all;
+}
+
+.mori-builtin-error {
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #fca5a5;
+  background: rgba(248, 113, 113, 0.1);
+  border: 1px solid rgba(248, 113, 113, 0.28);
+  word-break: break-all;
+}

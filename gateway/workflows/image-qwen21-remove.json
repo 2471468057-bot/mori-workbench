@@ -1,0 +1,304 @@
+{
+  "1": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "Qwen-image-2.1\\qwen-image-2.1-turbo-int8_convrot.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "2": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen3vl_8b_w4a8.safetensors",
+      "type": "qwen_image",
+      "device": "default"
+    }
+  },
+  "3": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "qwen_image_2.1_vae_bf16.safetensors"
+    }
+  },
+  "4": {
+    "class_type": "TextEncodeQwenImage21GH",
+    "inputs": {
+      "clip": [
+        "2",
+        0
+      ],
+      "vae": [
+        "3",
+        0
+      ],
+      "image_01": [
+        "20",
+        0
+      ],
+      "latent_width": [
+        "20",
+        1
+      ],
+      "latent_height": [
+        "20",
+        2
+      ],
+      "prompt": "移除图像中的绿色区域",
+      "resolution": 1024,
+      "negative_prompt": "",
+      "填充模式": "填充",
+      "对齐": "自动",
+      "mode": "填充",
+      "ref_image_size": "自动"
+    }
+  },
+  "5": {
+    "class_type": "ManualSigmas",
+    "inputs": {
+      "sigmas": "1.0, 0.978453, 0.95418, 0.926626, 0.89508, 0.845148, 0.704534, 0.414568, 0.0"
+    }
+  },
+  "6": {
+    "class_type": "SamplerCustomAdvanced",
+    "inputs": {
+      "noise": [
+        "10",
+        0
+      ],
+      "guider": [
+        "8",
+        0
+      ],
+      "sampler": [
+        "7",
+        0
+      ],
+      "sigmas": [
+        "5",
+        0
+      ],
+      "latent_image": [
+        "4",
+        2
+      ]
+    }
+  },
+  "7": {
+    "class_type": "KSamplerSelect",
+    "inputs": {
+      "sampler_name": "euler"
+    }
+  },
+  "8": {
+    "class_type": "BasicGuider",
+    "inputs": {
+      "model": [
+        "11",
+        0
+      ],
+      "conditioning": [
+        "4",
+        0
+      ]
+    }
+  },
+  "9": {
+    "class_type": "GH_CropRestore",
+    "inputs": {
+      "接缝": [
+        "15",
+        0
+      ],
+      "裁剪图像": [
+        "12",
+        0
+      ],
+      "context": 4,
+      "feather": 5,
+      "扩展": 1,
+      "遮罩扩展百分比": 5,
+      "遮罩羽化百分比": 5
+    }
+  },
+  "10": {
+    "class_type": "RandomNoise",
+    "inputs": {
+      "noise_seed": 914210465343121
+    }
+  },
+  "11": {
+    "class_type": "LoraLoaderModelOnly",
+    "inputs": {
+      "model": [
+        "22",
+        0
+      ],
+      "lora_name": "Qwen-image-2.1\\Qwen2.1_万物移除Remove_GH.safetensors",
+      "strength_model": 1
+    }
+  },
+  "12": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "6",
+        0
+      ],
+      "vae": [
+        "3",
+        0
+      ]
+    }
+  },
+  "13": {
+    "class_type": "LoadImageGoohai",
+    "inputs": {
+      "image": "27c21a242449365e3fa6644b5879b88d_tplv-be4g95zd3a-448x448-6b43e33c.jpeg",
+      "启用遮罩": false,
+      "路径": ""
+    }
+  },
+  "14": {
+    "class_type": "GoohaiUniversalSlider",
+    "inputs": {
+      "value": 2560,
+      "类型": "int",
+      "值": 0.75
+    }
+  },
+  "15": {
+    "class_type": "GH_MaskCropV2",
+    "inputs": {
+      "图像": [
+        "13",
+        0
+      ],
+      "遮罩": [
+        "13",
+        1
+      ],
+      "启用": false,
+      "扩展系数上": 3,
+      "扩展系数下": 3,
+      "扩展系数左": 3,
+      "扩展系数右": 3,
+      "模式": "原像素",
+      "宽度": 1024,
+      "高度": 1024,
+      "填充": 0,
+      "遮罩填充": false,
+      "输出尺寸": "原像素",
+      "自定义宽": 1024,
+      "自定义高": 1024,
+      "倍数取整": 8
+    }
+  },
+  "16": {
+    "class_type": "GulfSeaImageMergeMask",
+    "inputs": {
+      "背景图": [
+        "15",
+        1
+      ],
+      "覆盖图": [
+        "17",
+        0
+      ],
+      "遮罩": [
+        "15",
+        2
+      ],
+      "强度": 0.4,
+      "扩展": 0,
+      "羽化": 0,
+      "启用": true,
+      "透明度": 1,
+      "遮罩扩展": 0,
+      "模糊半径": 0,
+      "匹配图像大小": false
+    }
+  },
+  "17": {
+    "class_type": "LayerUtility: ColorImage",
+    "inputs": {
+      "width": 512,
+      "height": 512,
+      "color": "#00ff00"
+    }
+  },
+  "18": {
+    "class_type": "图像缩放范围孤海",
+    "inputs": {
+      "图像": [
+        "16",
+        0
+      ],
+      "最大尺寸": [
+        "14",
+        0
+      ],
+      "模式": "长边",
+      "最小尺寸": 768,
+      "取整": 32
+    }
+  },
+  "19": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "18",
+        0
+      ]
+    }
+  },
+  "20": {
+    "class_type": "图像缩放V2_孤海",
+    "inputs": {
+      "图像": [
+        "16",
+        0
+      ],
+      "遮罩": [
+        "15",
+        2
+      ],
+      "宽度": [
+        "19",
+        0
+      ],
+      "高度": [
+        "19",
+        1
+      ],
+      "缩放方法": "按长边等比例",
+      "将边缩放到": 1024,
+      "缩放插值": "Lanczos",
+      "固定方向": "居中",
+      "执行条件": "总是",
+      "整除数": 0,
+      "填充颜色": "#364254",
+      "缩放模式": "裁剪"
+    }
+  },
+  "21": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "9",
+        0
+      ],
+      "filename_prefix": "YZ移除-%date:yyyyMMddhhmmss%"
+    }
+  },
+  "22": {
+    "class_type": "QwenImage21Cache",
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "device": "auto",
+      "dtype": "default"
+    }
+  }
+}
