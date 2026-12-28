@@ -20,12 +20,21 @@
    ============================================================ */
 /* 分类按钮在厂商模式下一律收起（DOM 保留，切回来立刻恢复） */
 body.mori-api-nav-mode .mori-set-page-nav-item { display: none; }
-/* 设置页（含 API 配置）：隐藏应用入口与「设置」按钮（已经在设置里了） */
-body[data-surface="settings"] #mori-sidebar-photocraft,
-body[data-surface="settings"] #mori-sidebar-comfyui,body[data-surface="settings"] #mori-sidebar-back {
-body[data-surface="settings"] #mori-sidebar-browser,
-  display: none !important;
-}
+/* 设置页：侧栏只保留「API 配置」与「回到主页」两个图标 */
+  body[data-surface="settings"] #mori-sidebar-up,
+  body[data-surface="settings"] #mori-sidebar-back,
+  body[data-surface="settings"] #mori-sidebar-photocraft,
+  body[data-surface="settings"] #mori-sidebar-comfyui,
+  body[data-surface="settings"] #mori-sidebar-browser,
+  body[data-surface="settings"] #mori-sidebar-agent,
+  body[data-surface="settings"] #mori-sidebar-workspace,
+  body[data-surface="settings"] .mori-ca-launch {
+    display: none !important;
+  }
+  body[data-surface="settings"] #mori-sidebar > .mori-sidebar-foot > #mori-sidebar-api {
+    display: grid !important;
+  }
+
 /* API 配置页只保留侧栏一个「返回上一层」按钮，隐藏页内重复的返回 */
 body.mori-api-nav-mode .mori-set-back-btn,
 body.mori-api-nav-mode .mori-set-page-close {
