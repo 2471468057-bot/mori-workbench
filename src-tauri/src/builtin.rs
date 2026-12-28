@@ -39,7 +39,7 @@ fn home_dir() -> PathBuf {
 }
 
 /// 项目根目录：环境变量 → 当前目录及祖先 → exe 所在目录及祖先
-fn project_root() -> Option<PathBuf> {
+pub fn project_root() -> Option<PathBuf> {
     fn is_root(p: &Path) -> bool {
         p.join("index.html").is_file() && p.join("src-tauri").is_dir() && p.join("public").is_dir()
     }

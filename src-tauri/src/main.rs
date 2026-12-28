@@ -350,6 +350,10 @@ fn mori_browser_launch() -> Result<String, String> {
     }
     // 从 current_exe 向上找项目根（含 browser-app）
     let mut root = std::env::current_exe().ok().and_then(|e| e.parent().map(|p| p.to_path_buf()));
+    // 也检查当前工作目录及 builtin::project_root（exe 在 cargo-target 时靠它们定位）
+    if let Some(r) = builtin::project_root() {
+        root = Some(r);
+    }
     let mut app_js = None;
     for _ in 0..8 {
         if let Some(ref r) = root {
@@ -357,6 +361,12 @@ fn mori_browser_launch() -> Result<String, String> {
             if cand.is_file() { app_js = Some(cand); break; }
             root = r.parent().map(|p| p.to_path_buf());
         } else { break; }
+    }
+    if app_js.is_none() {
+        if let Ok(cwd) = std::env::current_dir() {
+            let cand = cwd.join("browser-app").join("main.cjs");
+            if cand.is_file() { app_js = Some(cand); }
+        }
     }
     let app_js = app_js.ok_or_else(|| "找不到 browser-app/main.cjs".to_string())?;
 
@@ -584,6 +594,8 @@ fn main() {
             open_detail,
             comfy_launch_backend,
             comfy_probe,
+            mori_browser_launch,
+            mori_browser_take_imports,
             builtin::builtin_components_status,
             builtin::builtin_install_component,
             builtin::builtin_install_progress,
