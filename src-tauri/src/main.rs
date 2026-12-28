@@ -599,6 +599,8 @@ fn main() {
             builtin::builtin_components_status,
             builtin::builtin_install_component,
             builtin::builtin_install_progress,
+            builtin::mori_version_info,
+            builtin::mori_update_frontend,
             dsh_bridge::dsh_start,
             dsh_bridge::dsh_poll,
             dsh_bridge::dsh_request,

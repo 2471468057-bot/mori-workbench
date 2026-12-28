@@ -7,6 +7,7 @@
 
 import { initApiSettings, setApiNavMode } from "./api-settings";
 import { initBuiltinComponents } from "./builtin-components";
+import { initVersionsPanel } from "./versions-panel";
 import {
   pushAside,
   pushInFromRight,

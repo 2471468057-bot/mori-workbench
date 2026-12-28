@@ -18,6 +18,8 @@ const COMFY_ZIP_URL: &str =
     "https://github.com/Comfy-Org/ComfyUI/releases/download/v0.50.0/ComfyUI_windows_portable_nvidia.7z";
 const SEVEN_ZIP_URL: &str = "https://www.7-zip.org/a/7zr.exe";
 const PHOTOCRAFT_WASM_URL: &str = "https://media.githubusercontent.com/media/2471468057-bot/mori-workbench/main/public/photocraft/app/photocraft-web_bg.wasm";
+const REPO_TAR_URL: &str = "https://codeload.github.com/2471468057-bot/mori-workbench/tar.gz/refs/heads/main";
+const APP_VERSION: &str = "0.1.0";
 
 static RUNNING: AtomicBool = AtomicBool::new(false);
 static STATE: Mutex<String> = Mutex::new(String::new());
@@ -376,4 +378,97 @@ fn copy_dir(src: &Path, dst: &Path) -> Result<(), String> {
         }
     }
     Ok(())
+}
+
+/// 版本与更新信息：软件版本、MORI 前端版本、ComfyUI/PhotoCraft 内置前端版本
+#[tauri::command]
+pub fn mori_version_info() -> Result<serde_json::Value, String> {
+    let root = project_root().ok_or_else(|| "找不到项目根目录".to_string())?;
+    let comfy_index = root.join("public").join("comfyui").join("index.html");
+    let pc_index = root.join("public").join("photocraft").join("index.html");
+    let pc_wasm = root.join("public").join("photocraft").join("app").join("photocraft-web_bg.wasm");
+    let pc_html = std::fs::read_to_string(&pc_index).unwrap_or_default();
+    let pc_rev = pc_html
+        .find("photocraft-web_bg.wasm?v=")
+        .and_then(|i| pc_html[i + "photocraft-web_bg.wasm?v=".len()..].split(|c: char| !c.is_ascii_digit()).next())
+        .unwrap_or("0")
+        .to_string();
+    let comfy_assets = root.join("public").join("comfyui").join("assets");
+    let comfy_files = std::fs::read_dir(&comfy_assets).map(|d| d.count()).unwrap_or(0);
+    Ok(serde_json::json!({
+        "appVersion": APP_VERSION,
+        "frontendVersion": APP_VERSION,
+        "comfyui": {
+            "installed": comfy_index.is_file(),
+            "version": if comfy_index.is_file() { "内置定制前端（随 MORI 仓库）" } else { "未安装" },
+            "detail": format!("{} 个前端资源文件", comfy_files),
+        },
+        "photocraft": {
+            "installed": pc_index.is_file() && wasm_is_real(&pc_wasm),
+            "version": format!("MORI 中文定制版 · rev {}", pc_rev),
+            "detail": if wasm_is_real(&pc_wasm) {
+                format!("{} MB · 简体中文界面", pc_wasm.metadata().map(|m| m.len() / 1048576).unwrap_or(0))
+            } else {
+                "wasm 未下载（可在「下载更新」里拉取）".to_string()
+            },
+        },
+        "updateSource": "https://github.com/2471468057-bot/mori-workbench",
+    }))
+}
+
+/// 从我们自己的 GitHub 仓库下载更新当前 MORI 前端 UI（public/comfyui、public/photocraft、index.html、src）。
+/// 只更新 MORI 定制前端，不替换成官方 ComfyUI / PhotoCraft 版本。
+#[tauri::command]
+pub fn mori_update_frontend(component: String) -> Result<(), String> {
+    let root = project_root().ok_or_else(|| "找不到项目根目录".to_string())?;
+    let comp = component.clone();
+    spawn_install(&component, move || {
+        let home = home_dir();
+        let cache = home.join(".mori").join("updates");
+        let tgz = cache.join(format!("mori-workbench-{}.tar.gz", comp));
+        let expect = 40_000_000u64;
+        write_progress(&comp, "running", 0.0, "正在获取 MORI 仓库前端…");
+        curl_download(REPO_TAR_URL, &tgz, &comp, "MORI 前端源码包", expect)?;
+
+        let unpack = cache.join(format!("unpack-{}", comp));
+        if unpack.exists() {
+            let _ = std::fs::remove_dir_all(&unpack);
+        }
+        std::fs::create_dir_all(&unpack).map_err(|e| format!("创建解压目录失败：{e}"))?;
+        write_progress(&comp, "running", 60.0, "正在解压…");
+        let mut c = Command::new("tar.exe");
+        c.args(["-xzf"]).arg(&tgz).arg("-C").arg(&unpack);
+        c.stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null());
+        no_window(&mut c);
+        let status = c.status().map_err(|e| format!("启动 tar 失败：{e}"))?;
+        if !status.success() {
+            return Err(format!("解压失败（exit={:?}）", status.code()));
+        }
+        let src_root = unpack.join("mori-workbench-main");
+        if !src_root.is_dir() {
+            return Err("压缩包结构异常：缺少 mori-workbench-main".to_string());
+        }
+
+        let targets: Vec<&str> = match comp.as_str() {
+            "comfyui" => vec!["public/comfyui"],
+            "photocraft" => vec!["public/photocraft"],
+            _ => vec!["index.html", "src", "public/comfyui", "public/photocraft"],
+        };
+        write_progress(&comp, "running", 80.0, "正在替换前端文件…");
+        for rel in targets {
+            let from = src_root.join(rel);
+            let to = root.join(rel);
+            if !from.exists() {
+                continue;
+            }
+            if from.is_dir() {
+                let _ = std::fs::remove_dir_all(&to);
+                copy_dir(&from, &to)?;
+            } else {
+                let _ = std::fs::copy(&from, &to);
+            }
+        }
+        let _ = std::fs::remove_dir_all(&unpack);
+        Ok(())
+    })
 }
