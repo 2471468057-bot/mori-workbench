@@ -1,32 +1,18 @@
 'use strict';
 
-/**
- * MORI 内置开源浏览器（Electron 44 + <webview>）
- *   · 多标签页
- *   · 右键菜单：图片「保存到画布」→ 写到 IPC 约定的导入目录，MORI 自动收进无限画布
- *   · 右键菜单：图片「复制图片」
- */
-
-const { ipcRenderer } = require('electron');
-const fs = require('node:fs');
-const path = require('node:path');
-const crypto = require('node:crypto');
+/** 渲染进程脚本（纯浏览器 JS，无任何 require，使用 window.moriBrowser） */
 
 const DOUBAO_URL = 'https://www.doubao.com/chat/';
+const api = window.moriBrowser;
 const tabsEl = document.getElementById('tabs');
 const viewsEl = document.getElementById('views');
 const urlEl = document.getElementById('url');
-const ctxEl = document.createElement('div');
-ctxEl.id = 'ctx';
-document.body.appendChild(ctxEl);
+const ctxEl = document.getElementById('ctx');
+const statusEl = document.getElementById('status');
 
 let tabs = [];
 let activeId = null;
 let seq = 0;
-let importDir = '';
-let ctxTarget = null;
-
-ipcRenderer.invoke('browser:import-dir').then((dir) => { importDir = dir; }).catch(() => {});
 
 function activeTab() { return tabs.find((t) => t.id === activeId) || null; }
 
@@ -35,10 +21,15 @@ function renderTabs() {
   for (const t of tabs) {
     const el = document.createElement('div');
     el.className = 'tab' + (t.id === activeId ? ' active' : '');
-    el.innerHTML = `<span></span><b title="关闭">×</b>`;
-    el.querySelector('span').textContent = t.title;
+    const name = document.createElement('span');
+    name.textContent = t.title;
+    const close = document.createElement('b');
+    close.textContent = '×';
+    close.title = '关闭标签';
+    el.appendChild(name);
+    el.appendChild(close);
     el.addEventListener('click', () => activate(t.id));
-    el.querySelector('b').addEventListener('click', (e) => { e.stopPropagation(); closeTab(t.id); });
+    close.addEventListener('click', (e) => { e.stopPropagation(); closeTab(t.id); });
     tabsEl.appendChild(el);
   }
 }
@@ -62,21 +53,20 @@ function addTab(url = DOUBAO_URL) {
   wv.setAttribute('nodeintegration', 'off');
   wv.setAttribute('contextisolation', 'on');
   wv.setAttribute('webpreferences', 'contextIsolation=yes, nodeIntegration=no');
+  wv.setAttribute('preload', 'webview-preload.cjs');
   viewsEl.appendChild(wv);
+
   const t = { id, el: wv, title: '豆包', url };
   tabs.push(t);
 
   wv.addEventListener('page-title-updated', (e) => { t.title = (e.title || t.url).slice(0, 28); renderTabs(); });
   wv.addEventListener('did-navigate', (e) => { t.url = e.url; if (activeId === id) urlEl.value = e.url; });
   wv.addEventListener('did-navigate-in-page', (e) => { t.url = e.url; if (activeId === id) urlEl.value = e.url; });
-  wv.addEventListener('dom-ready', () => {
-    // 注入右键菜单：拦截图片右键，提供「保存到画布」
-    wv.send('inject-context-menu', importDir);
+  wv.addEventListener('did-fail-load', (e) => {
+    if (e.isMainFrame) statusEl.textContent = `加载失败：${e.errorDescription || e.errorCode}`;
   });
   wv.addEventListener('ipc-message', (e) => {
-    if (e.channel === 'browser:import-image') {
-      ipcRenderer.send('browser:import-image', e.args[0]);
-    }
+    if (e.channel === 'browser:show-context-menu') showContextMenu(e.args[0] || []);
   });
   activate(id);
   return t;
@@ -105,31 +95,47 @@ function navigate(url) {
   if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
   t.url = u;
   t.el.setAttribute('src', u);
+  statusEl.textContent = '';
 }
 
-document.getElementById('back').addEventListener('click', () => { const t = activeTab(); if (t && t.el.canGoBack()) t.el.goBack(); });
-document.getElementById('fwd').addEventListener('click', () => { const t = activeTab(); if (t && t.el.canGoForward()) t.el.goForward(); });
-document.getElementById('reload').addEventListener('click', () => { const t = activeTab(); if (t) t.el.reload(); });
-document.getElementById('newtab').addEventListener('click', () => addTab());
-document.getElementById('pick').addEventListener('click', () => ipcRenderer.send('browser:pick-import'));
-urlEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') navigate(urlEl.value); });
-
-// 右键菜单由 preload 注入的页面脚本通过 ipc-message 触发
-ipcRenderer.on('browser:show-context-menu', (_e, items) => {
+function showContextMenu(items) {
   ctxEl.textContent = '';
   for (const item of items) {
     const b = document.createElement('button');
+    b.type = 'button';
     b.textContent = item.label;
     b.addEventListener('click', () => {
-      ctxEl.style.display = 'none';
-      ipcRenderer.send('browser:ctx-action', item);
+      ctxEl.hidden = true;
+      const payload = { ...item };
+      delete payload.x; delete payload.y;
+      api?.ctxAction(payload);
+      statusEl.textContent = '已保存到无限画布';
     });
     ctxEl.appendChild(b);
   }
-  ctxEl.style.display = 'block';
+  ctxEl.hidden = false;
   ctxEl.style.left = Math.min(items[0]?.x || 0, window.innerWidth - 170) + 'px';
-  ctxEl.style.top = Math.min(items[0]?.y || 0, window.innerHeight - 120) + 'px';
+  ctxEl.style.top = Math.min(items[0]?.y || 0, window.innerHeight - 90) + 'px';
+}
+
+document.getElementById('back').addEventListener('click', () => {
+  const t = activeTab(); if (t && t.el.canGoBack()) t.el.goBack();
 });
-document.addEventListener('click', () => { ctxEl.style.display = 'none'; });
+document.getElementById('fwd').addEventListener('click', () => {
+  const t = activeTab(); if (t && t.el.canGoForward()) t.el.goForward();
+});
+document.getElementById('reload').addEventListener('click', () => {
+  const t = activeTab(); if (t) t.el.reload();
+});
+document.getElementById('newtab').addEventListener('click', () => addTab());
+document.getElementById('doubao').addEventListener('click', () => { navigate(DOUBAO_URL); });
+document.getElementById('pick').addEventListener('click', () => api?.pickImport());
+urlEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') navigate(urlEl.value); });
+document.addEventListener('click', () => { ctxEl.hidden = true; });
+
+api?.getImportDir().then((dir) => {
+  statusEl.textContent = dir ? '右键图片即可保存到无限画布' : '';
+}).catch(() => {});
+api?.onOpenUrl((url) => addTab(url));
 
 addTab();

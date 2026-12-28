@@ -354,36 +354,38 @@ fn mori_browser_launch() -> Result<String, String> {
     if let Some(r) = builtin::project_root() {
         root = Some(r);
     }
-    let mut app_js = None;
+    let mut app_dir_path = None;
     for _ in 0..8 {
         if let Some(ref r) = root {
-            let cand = r.join("browser-app").join("main.cjs");
-            if cand.is_file() { app_js = Some(cand); break; }
+            let cand = r.join("browser-app");
+            if cand.join("main.cjs").is_file() && cand.join("package.json").is_file() {
+                app_dir_path = Some(cand);
+                break;
+            }
             root = r.parent().map(|p| p.to_path_buf());
         } else { break; }
     }
-    if app_js.is_none() {
+    if app_dir_path.is_none() {
         if let Ok(cwd) = std::env::current_dir() {
-            let cand = cwd.join("browser-app").join("main.cjs");
-            if cand.is_file() { app_js = Some(cand); }
+            let cand = cwd.join("browser-app");
+            if cand.join("main.cjs").is_file() { app_dir_path = Some(cand); }
         }
     }
-    let app_js = app_js.ok_or_else(|| "找不到 browser-app/main.cjs".to_string())?;
+    let app_dir_path = app_dir_path.ok_or_else(|| "找不到 browser-app 目录".to_string())?;
 
     #[cfg(windows)]
     {
-        use std::os::windows::process::CommandExt;
-        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
         let mut c = Command::new(&exe);
-        c.arg(&app_js)
+        // 传目录而非 main.cjs：Electron 按 package.json 的 main 启动。
+        // 不用 CREATE_NO_WINDOW：Electron 是 GUI 程序，不弹黑框，抑制标志反而可能影响窗口创建。
+        c.arg(&app_dir_path)
             .arg("--mori-import-dir")
-            .arg(&app_dir)
-            .creation_flags(CREATE_NO_WINDOW);
+            .arg(&app_dir);
         c.spawn().map_err(|e| format!("启动浏览器失败：{e}"))?;
     }
     #[cfg(not(windows))]
     {
-        Command::new(&exe).arg(&app_js).arg("--mori-import-dir").arg(&app_dir).spawn()
+        Command::new(&exe).arg(&app_dir_path).arg("--mori-import-dir").arg(&app_dir).spawn()
             .map_err(|e| format!("启动浏览器失败：{e}"))?;
     }
     Ok(app_dir.to_string_lossy().to_string())

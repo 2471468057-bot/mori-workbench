@@ -1,16 +1,17 @@
 'use strict';
 
 /**
- * main.cjs — MORI 内置开源浏览器主进程（Electron 44）
+ * MORI 内置浏览器（Electron 44 · 从零重写）
  *
- * 架构：
- *   · 单实例多标签；从 MORI 启动时带 --mori-import-dir <目录>
- *   · 右键图片「保存到无限画布」→ 写 PNG 到导入目录
- *   · MORI 侧监听导入目录，自动把新图片收进无限画布
- *   · 所有窗口创建关闭时自动隐藏菜单栏/工具栏，保持 MORI 风格
+ * 关键修正：
+ *   · 页面渲染进程用独立 renderer.js（无 require），通过 contextBridge 暴露 window.moriBrowser
+ *     —— 彻底避免旧版在 nodeIntegration:false 下 require('electron') 崩溃。
+ *   · 多标签页 + 地址栏 + 后退/前进/刷新 + 新建/关闭标签 + 豆包首页。
+ *   · webview 右键图片「保存到无限画布」→ 写 PNG 到 --mori-import-dir 目录，
+ *     MORI 主进程轮询该目录并自动建卡进无限画布。
  */
 
-const { app, BrowserWindow, ipcMain, dialog, shell, Menu } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, Menu } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -19,11 +20,8 @@ let importDir = '';
 let mainWindow = null;
 
 const argIdx = process.argv.indexOf('--mori-import-dir');
-if (argIdx >= 0 && process.argv[argIdx + 1]) {
-  importDir = process.argv[argIdx + 1];
-}
+if (argIdx >= 0 && process.argv[argIdx + 1]) importDir = process.argv[argIdx + 1];
 
-// 单实例：第二次启动直接把已有窗口拉起来并聚焦
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {
   app.quit();
@@ -39,12 +37,13 @@ if (!gotLock) {
   app.whenReady().then(() => {
     Menu.setApplicationMenu(null);
     mainWindow = new BrowserWindow({
-      width: 1120,
-      height: 780,
+      width: 1180,
+      height: 820,
       minWidth: 640,
       minHeight: 480,
       backgroundColor: '#16161c',
       autoHideMenuBar: true,
+      show: true,
       webPreferences: {
         nodeIntegration: false,
         contextIsolation: true,
@@ -61,15 +60,10 @@ if (!gotLock) {
 
   ipcMain.handle('browser:import-dir', () => importDir);
 
-  ipcMain.on('browser:ctx-action', (_e, item) => {
-    if (item.type !== 'import') return;
-    if (item.src) {
-      saveImageDataUrl(item.src);
-    }
-  });
+  ipcMain.on('browser:import-image', (_e, dataUrl) => saveImageDataUrl(dataUrl));
 
-  ipcMain.on('browser:import-image', (_e, dataUrl) => {
-    saveImageDataUrl(dataUrl);
+  ipcMain.on('browser:ctx-action', (_e, item) => {
+    if (item && item.type === 'import' && item.src) saveImageDataUrl(item.src);
   });
 
   ipcMain.on('browser:pick-import', async () => {
@@ -81,17 +75,14 @@ if (!gotLock) {
     if (res.canceled) return;
     for (const file of res.filePaths) {
       const ext = path.extname(file).toLowerCase() || '.png';
-      const target = path.join(importDir, `pick-${Date.now()}-${Math.random().toString(36).slice(2, 6)}${ext}`);
-      try { fs.copyFileSync(file, target); } catch { /* ignore */ }
+      const out = path.join(importDir, `pick-${Date.now()}-${Math.random().toString(36).slice(2, 6)}${ext}`);
+      try { fs.copyFileSync(file, out); } catch { /* ignore */ }
     }
   });
 
-  // 新窗口（target=_blank）在当前窗口内新开标签：由 renderer 监听改为阻止弹窗
   app.on('web-contents-created', (_e, contents) => {
     contents.setWindowOpenHandler(({ url }) => {
-      if (mainWindow && !mainWindow.isDestroyed()) {
-        mainWindow.webContents.send('browser:open-url', url);
-      }
+      if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('browser:open-url', url);
       return { action: 'deny' };
     });
   });
