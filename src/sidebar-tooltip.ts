@@ -24,7 +24,7 @@ const LABELS: Record<string, TipInfo> = {
   "mori-sidebar-back": { name: "设置", desc: "打开偏好与配置" },
   "mori-sidebar-up": { name: "返回上一层", desc: "回退到上一个界面" },
     "mori-sidebar-home": { name: "主页", desc: "回到创作首页" },
-    "mori-sidebar-browser": { name: "豆包网页版", desc: "内置多标签浏览器 · 右键图片导入画布" },
+    "mori-sidebar-browser": { name: "豆包网页版", desc: "软件内嵌浏览器 · 每日免费额度" },
   "mori-sidebar-photocraft": { name: "PhotoCraft", desc: "开源图像编辑器" },
   "mori-sidebar-agent": { name: "Agent", desc: "对话操控画布" },
   "mori-sidebar-workspace": { name: "工作区", desc: "浏览本地文件" },

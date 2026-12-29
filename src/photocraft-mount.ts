@@ -53,6 +53,7 @@ export function initPhotoCraft(bridge: CanvasBridge): void {
     if (!panel) return;
     // 与 ComfyUI 严格互斥：打开 PhotoCraft 前彻底关闭 ComfyUI 及其侧栏
     if (isComfyPageOpen()) closeComfyPage();
+    window.dispatchEvent(new Event("mori:close-web-browser"));
     document.body.classList.remove("is-comfy-open", "left-subpage-open");
     panel.toggle();
   });

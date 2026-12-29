@@ -1,0 +1,114 @@
+/* MORI 软件内嵌多标签浏览器（与 ComfyUI / PhotoCraft 同层，铺满主区） */
+
+.mori-web-browser {
+  position: absolute;
+  inset: 0;
+  z-index: 510;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--mori-panel-radius, 26px);
+  overflow: hidden;
+  background: #16161c;
+}
+.mori-web-browser[hidden] { display: none !important; }
+
+.mori-wb-tabs {
+  flex: 0 0 auto;
+  height: 32px;
+  display: flex;
+  align-items: stretch;
+  gap: 3px;
+  padding: 4px 8px 0;
+  background: #1c1c24;
+  overflow-x: auto;
+}
+.mori-wb-tab {
+  flex: 0 0 auto;
+  min-width: 110px;
+  max-width: 180px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  border-radius: 8px 8px 0 0;
+  background: #121218;
+  color: rgba(230, 231, 238, 0.6);
+  cursor: pointer;
+  font-size: 11px;
+}
+.mori-wb-tab.is-active { background: #262630; color: #fff; }
+.mori-wb-tab span { flex: 1 1 auto; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.mori-wb-tab b {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  font-weight: 400;
+}
+.mori-wb-tab b:hover { background: rgba(255, 255, 255, 0.1); }
+
+.mori-wb-bar {
+  flex: 0 0 auto;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+  background: #262630;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.mori-wb-btn {
+  flex: 0 0 auto;
+  height: 26px;
+  min-width: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: rgba(236, 236, 238, 0.7);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.mori-wb-btn:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+.mori-wb-url {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.25);
+  color: #e6e7ee;
+  font: inherit;
+  font-size: 11px;
+  outline: none;
+}
+.mori-wb-url:focus { border-color: rgba(91, 124, 255, 0.55); }
+
+.mori-wb-views { flex: 1 1 auto; position: relative; overflow: hidden; }
+.mori-wb-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: none;
+  background: #fff;
+}
+.mori-wb-frame.is-active { display: block; }
+
+/* 浏览器打开时，主区其它页面让位，并定死互斥 */
+body.is-web-browser-open #mori-canvas-mount,
+body.is-web-browser-open #mori-home,
+body.is-web-browser-open .mori-projects-page,
+body.is-web-browser-open .mori-cui-page,
+body.is-web-browser-open .pc-panel {
+  display: none !important;
+}
+body:not(.is-web-browser-open) .mori-web-browser {
+  display: none !important;
+  visibility: hidden !important;
+}

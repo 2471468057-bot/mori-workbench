@@ -14,7 +14,7 @@ import { initSidebarUI } from "./sidebar-ui";
 import { initSidebarTooltip } from "./sidebar-tooltip";
 import { playSidebarSwap } from "./sidebar-transition";
 import { initPhotoCraft } from "./photocraft-mount";
-import { initMoriBrowser } from "./mori-browser";
+import { initWebBrowser } from "./web-browser";
 import { initComfyPage, openComfyPage, closeComfyPage, isComfyPageOpen } from "./comfy-page";
 import { getSelectedImagePath, importImageToCanvas } from "./canvas/app";
 import { openSettingsPage, isSettingsOpen, closeSettingsPage, initSettingsPage } from "./settings-page";
@@ -231,7 +231,8 @@ function bindSidebarActions(): void {
   if (home) {
     home.addEventListener("click", () => {
       // 硬复位所有全屏软件状态：避免动画过渡中残留 body 类把侧栏/主区全藏掉
-      document.body.classList.remove("is-comfy-open", "photocraft-tool-rail-open", "left-subpage-open");      window.dispatchEvent(new Event("mori:close-photocraft"));
+      document.body.classList.remove("is-comfy-open", "photocraft-tool-rail-open", "left-subpage-open", "is-web-browser-open");
+      window.dispatchEvent(new Event("mori:close-web-browser"));      window.dispatchEvent(new Event("mori:close-photocraft"));
       if (isComfyPageOpen()) closeComfyPage();
       if (isSettingsOpen()) closeSettingsPage();
       if (isChatOpen()) closeChat();
@@ -344,11 +345,11 @@ async function boot(): Promise<void> {
    * 不能放在 CanvasEngine 里 —— 引擎是懒加载的，首页时还不存在，
    * 会导致「在主页点图标没反应」。
    */
+  initWebBrowser();
   initPhotoCraft({
     getSelectedImagePath,
     importImageToCanvas,
   });
-  initMoriBrowser();
   /*
    * 内置 ComfyUI：点侧栏图标直接在软件内打开 ComfyUI 界面，
    * 不用再自动弹浏览器。

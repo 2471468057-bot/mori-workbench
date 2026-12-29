@@ -81,6 +81,7 @@ export async function openComfyPage(force = false): Promise<void> {
   ++openToken;
   // 与 PhotoCraft 严格互斥：进入 ComfyUI 前彻底关闭图像编辑器及其侧栏
   window.dispatchEvent(new Event("mori:close-photocraft"));
+  window.dispatchEvent(new Event("mori:close-web-browser"));
   document.body.classList.remove("photocraft-tool-rail-open");
   // 清掉上次退出动画的 fill 残留，否则会从半透明位置起播
   page.getAnimations().forEach((a) => a.cancel());

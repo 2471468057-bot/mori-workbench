@@ -769,6 +769,7 @@ export function setOnOpenProject(fn: (p: Project) => void): void {
 }
 
 export function showProjectsPage(): void {
+  window.dispatchEvent(new Event("mori:close-web-browser"));
   const root = ensureRoot();
   root.getAnimations().forEach((a) => a.cancel());
   root.hidden = false;

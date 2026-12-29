@@ -333,108 +333,6 @@ fn capture_state(window: &tauri::Window) -> window_state::WindowState {
     state
 }
 
-/// 启动 MORI 内置开源浏览器（Electron 44，多标签 + 右键图片导入画布）。
-/// 导入目录由 MORI 前端轮询，新图片自动收进无限画布。
-#[tauri::command]
-fn mori_browser_launch() -> Result<String, String> {
-    let home = std::env::var("USERPROFILE")
-        .or_else(|_| std::env::var("HOME"))
-        .map(std::path::PathBuf::from)
-        .map_err(|_| "无法确定用户目录".to_string())?;
-    let app_dir = home.join(".mori").join("browser-imports");
-    std::fs::create_dir_all(&app_dir).map_err(|e| format!("创建导入目录失败：{e}"))?;
-
-    let exe = std::path::PathBuf::from("G:\\xbaos-runtime\\electron\\dist\\electron.exe");
-    if !exe.is_file() {
-        return Err("未找到 Electron 运行时：G:\\xbaos-runtime\\electron\\dist\\electron.exe".to_string());
-    }
-    // 从 current_exe 向上找项目根（含 browser-app）
-    let mut root = std::env::current_exe().ok().and_then(|e| e.parent().map(|p| p.to_path_buf()));
-    // 也检查当前工作目录及 builtin::project_root（exe 在 cargo-target 时靠它们定位）
-    if let Some(r) = builtin::project_root() {
-        root = Some(r);
-    }
-    let mut app_dir_path = None;
-    for _ in 0..8 {
-        if let Some(ref r) = root {
-            let cand = r.join("browser-app");
-            if cand.join("main.cjs").is_file() && cand.join("package.json").is_file() {
-                app_dir_path = Some(cand);
-                break;
-            }
-            root = r.parent().map(|p| p.to_path_buf());
-        } else { break; }
-    }
-    if app_dir_path.is_none() {
-        if let Ok(cwd) = std::env::current_dir() {
-            let cand = cwd.join("browser-app");
-            if cand.join("main.cjs").is_file() { app_dir_path = Some(cand); }
-        }
-    }
-    let app_dir_path = app_dir_path.ok_or_else(|| "找不到 browser-app 目录".to_string())?;
-
-    #[cfg(windows)]
-    {
-        let mut c = Command::new(&exe);
-        // 传目录而非 main.cjs：Electron 按 package.json 的 main 启动。
-        // 不用 CREATE_NO_WINDOW：Electron 是 GUI 程序，不弹黑框，抑制标志反而可能影响窗口创建。
-        // 关键：DSH 环境注入了 ELECTRON_RUN_AS_NODE=1，会让 electron.exe 退化为纯 Node
-        // 导致 require('electron') 报 MODULE_NOT_FOUND；启动 GUI 必须清除它。
-        c.env_remove("ELECTRON_RUN_AS_NODE");
-        c.arg(&app_dir_path)
-            .arg("--mori-import-dir")
-            .arg(&app_dir);
-        c.spawn().map_err(|e| format!("启动浏览器失败：{e}"))?;
-    }
-    #[cfg(not(windows))]
-    {
-        Command::new(&exe)
-            .env_remove("ELECTRON_RUN_AS_NODE")
-            .arg(&app_dir_path)
-            .arg("--mori-import-dir")
-            .arg(&app_dir)
-            .spawn()
-            .map_err(|e| format!("启动浏览器失败：{e}"))?;
-    }
-    Ok(app_dir.to_string_lossy().to_string())
-}
-
-/// 读取浏览器导出的图片文件（base64），供前端导入画布后清理
-#[tauri::command]
-fn mori_browser_take_imports() -> Result<Vec<serde_json::Value>, String> {
-    let dir = std::env::var("USERPROFILE")
-        .or_else(|_| std::env::var("HOME"))
-        .map(std::path::PathBuf::from)
-        .map_err(|_| "无法确定用户目录".to_string())?
-        .join(".mori")
-        .join("browser-imports");
-    if !dir.is_dir() { return Ok(Vec::new()); }
-    use base64::Engine;
-    let mut out = Vec::new();
-    if let Ok(rd) = std::fs::read_dir(&dir) {
-        for e in rd.flatten() {
-            let p = e.path();
-            if !p.is_file() { continue; }
-            let ext = p.extension().and_then(|s| s.to_str()).unwrap_or("").to_ascii_lowercase();
-            if !matches!(ext.as_str(), "png" | "jpg" | "jpeg" | "webp" | "gif") { continue; }
-            let bytes = match std::fs::read(&p) { Ok(b) => b, Err(_) => continue };
-            let mime = match ext.as_str() {
-                "jpg" | "jpeg" => "image/jpeg",
-                "webp" => "image/webp",
-                "gif" => "image/gif",
-                _ => "image/png",
-            };
-            let data_url = format!("data:{mime};base64,{}", base64::engine::general_purpose::STANDARD.encode(bytes));
-            let _ = std::fs::remove_file(&p);
-            out.push(serde_json::json!({
-                "name": p.file_name().and_then(|s| s.to_str()).unwrap_or("image.png"),
-                "dataUrl": data_url,
-            }));
-        }
-    }
-    Ok(out)
-}
-
 fn main() {
     // Force WebView2 to use the real NVIDIA GPU (ANGLE Direct3D11).
     // The machine also has a 'GameViewer Virtual Display Adapter'; without this
@@ -603,10 +501,7 @@ fn main() {
             launch,
             open_detail,
             comfy_launch_backend,
-            comfy_probe,
-            mori_browser_launch,
-            mori_browser_take_imports,
-            builtin::builtin_components_status,
+            comfy_probe,            builtin::builtin_components_status,
             builtin::builtin_install_component,
             builtin::builtin_install_progress,
             builtin::mori_version_info,
