@@ -36,33 +36,18 @@ fn logical_rect(x: f64, y: f64, width: f64, height: f64) -> Rect {
 /// 文档创建时注入到网页（含子帧）的样式与自适应脚本。
 const WB_INIT_SCRIPT: &str = r#"(function(){
   try { if (window.top !== window) return; } catch (e) { return; }
+
   var CSS = [
+    /* 细滚动条：6px 圆角滑块 + 透明轨道 */
     '*::-webkit-scrollbar { width: 6px !important; height: 6px !important; }',
     '*::-webkit-scrollbar-track { background: transparent !important; }',
     '*::-webkit-scrollbar-thumb { background: rgba(140, 152, 176, 0.42) !important; border-radius: 999px !important; }',
     '*::-webkit-scrollbar-thumb:hover { background: rgba(160, 172, 198, 0.68) !important; }',
     '*::-webkit-scrollbar-corner { background: transparent !important; }',
-    'html { overflow-x: hidden !important; }',
-    'body { overflow-x: hidden !important; max-width: 100vw !important; }'
+    /* 横向自适应：页面始终以面板宽度为视口，去掉横向滚动条 */
+    'html { overflow-x: hidden !important; overflow-y: auto !important; }',
+    'body { overflow-x: hidden !important; min-width: 0 !important; max-width: 100vw !important; }'
   ].join('\n');
-
-  function fit() {
-    try {
-      var root = document.documentElement;
-      if (!root) return;
-      root.style.zoom = '';
-      var avail = root.clientWidth || window.innerWidth || 0;
-      var need = Math.max(root.scrollWidth || 0, document.body ? (document.body.scrollWidth || 0) : 0);
-      if (avail > 0 && need > avail + 1) {
-        var z = Math.max(0.42, Math.min(1, avail / need));
-        if (z < 0.999) root.style.zoom = String(z);
-      }
-      if (document.body) document.body.style.overflowX = 'hidden';
-    } catch (e) { /* 忽略 */ }
-  }
-
-  var timer = 0;
-  function schedule() { clearTimeout(timer); timer = setTimeout(fit, 120); }
 
   function apply() {
     try {
@@ -74,14 +59,6 @@ const WB_INIT_SCRIPT: &str = r#"(function(){
         style.textContent = CSS;
         (document.head || root).appendChild(style);
       }
-      fit();
-      window.addEventListener('resize', schedule);
-      try {
-        new ResizeObserver(schedule).observe(document.body || root);
-      } catch (e) { /* 旧内核忽略 */ }
-      setTimeout(fit, 500);
-      setTimeout(fit, 1500);
-      setTimeout(fit, 3000);
     } catch (e) { /* 忽略 */ }
   }
 
