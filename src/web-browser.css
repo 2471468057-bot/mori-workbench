@@ -89,6 +89,86 @@
 .mori-wb-url:focus { border-color: rgba(91, 124, 255, 0.55); }
 
 .mori-wb-views { flex: 1 1 auto; position: relative; overflow: hidden; }
+.mori-wb-view { position: absolute; inset: 0; display: none; }
+.mori-wb-view.is-active { display: block; }
+.mori-wb-home {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(120% 100% at 50% 20%, #1b1a22 0%, #121117 65%, #0b0a10 100%);
+}
+.mori-wb-home[hidden] { display: none; }
+.mori-wb-home-inner {
+  width: min(560px, 82%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+.mori-wb-home-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #ececee;
+  letter-spacing: -0.01em;
+}
+.mori-wb-home-search {
+  width: 100%;
+  display: flex;
+  gap: 8px;
+}
+.mori-wb-home-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ececee;
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
+.mori-wb-home-input:focus { border-color: rgba(91, 124, 255, 0.65); }
+.mori-wb-home-go {
+  flex: 0 0 auto;
+  height: 44px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #5b7cff, #7c5cff);
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mori-wb-home-go:hover { filter: brightness(1.1); }
+.mori-wb-home-shortcuts {
+  display: flex;
+  gap: 14px;
+}
+.mori-wb-shortcut {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  width: 76px;
+  padding: 10px 0;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: rgba(236, 236, 238, 0.8);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+.mori-wb-shortcut:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.12); }
+.mori-wb-shortcut img { width: 38px; height: 38px; border-radius: 10px; object-fit: cover; }
+
 .mori-wb-frame {
   position: absolute;
   inset: 0;

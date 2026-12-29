@@ -2,7 +2,7 @@
  * web-browser.ts — MORI 软件内嵌多标签浏览器（从零重写）
  *
  * 不再启动任何外置 Electron 窗口：浏览器直接作为主区内的一个页面（#mori-web-browser），
- * 与 ComfyUI / PhotoCraft 严格互斥。默认打开空白新标签页，由用户自行输入网址。
+ * 与 ComfyUI / PhotoCraft 严格互斥。默认新标签页显示居中网址输入框与豆包快捷入口。
  *
  * 能力：
  *   · 多标签页（新建 / 关闭 / 切换）
@@ -14,6 +14,7 @@
 import "./web-browser.css";
 
 const BLANK_URL = "about:blank";
+const DOUBAO_URL = "https://www.doubao.com/chat/";
 const SLIDE_MS = 420;
 const SLIDE_EASE = "ease-out";
 const PANEL_BLUR = "18px";
@@ -23,7 +24,9 @@ interface Tab {
   url: string;
   title: string;
   frame: HTMLIFrameElement;
+  home: HTMLElement;
   el: HTMLElement;
+  loaded: boolean;
 }
 
 let root: HTMLElement | null = null;
@@ -74,7 +77,7 @@ function ensureRoot(): HTMLElement {
         }
         case "reload": {
           const t = active();
-          if (t) t.frame.src = t.url + (t.url.includes("?") ? "&" : "?") + "_r=" + Date.now();
+          if (t?.loaded) t.frame.src = t.url + (t.url.includes("?") ? "&" : "?") + "_r=" + Date.now();
           break;
         }
         case "new": addTab(); break;
@@ -115,7 +118,9 @@ function activate(id: number): void {
   for (const t of tabs) {
     const on = t.id === id;
     t.el.classList.toggle("is-active", on);
-    if (on && urlEl) urlEl.value = t.url;
+    t.home.hidden = !on || t.loaded;
+    t.frame.classList.toggle("is-active", on && t.loaded);
+    if (on && urlEl) urlEl.value = t.loaded ? t.url : "";
   }
   renderTabs();
 }
@@ -124,14 +129,47 @@ function addTab(url = BLANK_URL): Tab {
   const el = ensureRoot();
   if (!viewsEl) throw new Error("浏览器视图容器缺失");
   const id = ++seq;
+  const wrap = document.createElement("div");
+  wrap.className = "mori-wb-view";
+  viewsEl.appendChild(wrap);
+
+  const home = document.createElement("div");
+  home.className = "mori-wb-home";
+  home.innerHTML = `
+    <div class="mori-wb-home-inner">
+      <div class="mori-wb-home-title">输入网址，或选择快捷入口</div>
+      <div class="mori-wb-home-search">
+        <input type="text" class="mori-wb-home-input" placeholder="搜索或输入网址" spellcheck="false" />
+        <button type="button" class="mori-wb-home-go">打开</button>
+      </div>
+      <div class="mori-wb-home-shortcuts">
+        <button type="button" class="mori-wb-shortcut" data-url="${DOUBAO_URL}">
+          <img src="/icons/doubao-icon.png" alt="" draggable="false" />
+          <span>豆包</span>
+        </button>
+      </div>
+    </div>
+  `;
+  wrap.appendChild(home);
+
   const frame = document.createElement("iframe");
   frame.className = "mori-wb-frame";
-  frame.src = url;
   frame.referrerPolicy = "no-referrer";
   frame.title = "网页";
-  viewsEl.appendChild(frame);
-  const tab: Tab = { id, url, title: "新标签页", frame, el: frame };
+  wrap.appendChild(frame);
+  const tab: Tab = { id, url, title: "新标签页", frame, home, el: wrap, loaded: false };
   tabs.push(tab);
+
+  const homeInput = home.querySelector<HTMLInputElement>(".mori-wb-home-input")!;
+  const go = (): void => {
+    if (homeInput.value.trim()) navigate(homeInput.value);
+  };
+  home.querySelector(".mori-wb-home-go")?.addEventListener("click", go);
+  homeInput.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+  home.querySelectorAll<HTMLButtonElement>(".mori-wb-shortcut").forEach((b) => {
+    b.addEventListener("click", () => navigate(b.dataset.url || ""));
+  });
+
   frame.addEventListener("load", () => {
     try {
       const doc = frame.contentDocument;
@@ -148,7 +186,7 @@ function addTab(url = BLANK_URL): Tab {
 function closeTab(id: number): void {
   const idx = tabs.findIndex((t) => t.id === id);
   if (idx < 0) return;
-  tabs[idx].frame.remove();
+  tabs[idx].el.remove();
   tabs.splice(idx, 1);
   if (activeId === id) {
     const next = tabs[Math.max(0, idx - 1)];
@@ -167,7 +205,10 @@ function navigate(url: string): void {
   if (!u) return;
   if (!/^https?:\/\//i.test(u)) u = "https://" + u;
   t.url = u;
+  t.loaded = true;
   t.title = u.replace(/^https?:\/\//i, "").split("/")[0];
+  t.home.hidden = true;
+  t.frame.classList.add("is-active");
   t.frame.src = u;
   if (urlEl) urlEl.value = u;
   renderTabs();
