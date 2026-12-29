@@ -17,8 +17,8 @@ use std::sync::Mutex;
 use serde_json::json;
 use tauri::webview::{NewWindowResponse, PageLoadEvent, WebviewBuilder};
 use tauri::{
-    AppHandle, Emitter, LogicalPosition, LogicalSize, Manager, Position, Rect, Size, State, Webview,
-    WebviewUrl,
+    AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize, Position, Rect, Size, State,
+    Webview, WebviewUrl,
 };
 
 #[derive(Default)]
@@ -26,10 +26,19 @@ pub struct BrowserState {
     views: Mutex<HashMap<String, Webview>>,
 }
 
-fn logical_rect(x: f64, y: f64, width: f64, height: f64) -> Rect {
+/*
+ * 注意：本机 WebView 的 devicePixelRatio（约 1.17）与 Tauri 的 scale_factor（1）不一致。
+ * 前端 getBoundingClientRect() 得到的是 CSS 逻辑像素；若按 Logical 传给 wry，
+ * 它再乘 scale_factor=1 后得到的物理像素会偏小，原生网页层只盖住主区左上角约 85%。
+ * 因此这里统一用 Physical 传入：前端按 devicePixelRatio 把逻辑像素换算成物理像素。
+ */
+fn physical_rect(x: f64, y: f64, width: f64, height: f64) -> Rect {
     Rect {
-        position: Position::Logical(LogicalPosition::new(x, y)),
-        size: Size::Logical(LogicalSize::new(width.max(0.0), height.max(0.0))),
+        position: Position::Physical(PhysicalPosition::new(x.round() as i32, y.round() as i32)),
+        size: Size::Physical(PhysicalSize::new(
+            width.max(0.0).round() as u32,
+            height.max(0.0).round() as u32,
+        )),
     }
 }
 
@@ -91,7 +100,7 @@ pub async fn wb_open(
         .get(&label)
         .cloned();
     if let Some(wv) = existing {
-        wv.set_bounds(logical_rect(x, y, width, height))
+        wv.set_bounds(physical_rect(x, y, width, height))
             .map_err(|e| format!("设置浏览器区域失败：{e}"))?;
         wv.navigate(parsed)
             .map_err(|e| format!("页面导航失败：{e}"))?;
@@ -133,8 +142,8 @@ pub async fn wb_open(
     let wv = window
         .add_child(
             builder,
-            LogicalPosition::new(x, y),
-            LogicalSize::new(width.max(0.0), height.max(0.0)),
+            PhysicalPosition::new(x.round() as i32, y.round() as i32),
+            PhysicalSize::new(width.max(0.0).round() as u32, height.max(0.0).round() as u32),
         )
         .map_err(|e| format!("创建浏览器视图失败：{e}"))?;
 
@@ -187,7 +196,7 @@ pub fn wb_set_bounds(
         guard.get(&label).cloned()
     };
     if let Some(wv) = wv {
-        wv.set_bounds(logical_rect(x, y, width, height))
+        wv.set_bounds(physical_rect(x, y, width, height))
             .map_err(|e| format!("设置浏览器区域失败：{e}"))?;
     }
     Ok(())

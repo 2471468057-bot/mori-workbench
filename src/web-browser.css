@@ -1,4 +1,6 @@
-/* MORI 软件内嵌多标签浏览器（与 ComfyUI / PhotoCraft 同层，铺满主区） */
+/* MORI 软件内嵌多标签浏览器
+   与 ComfyUI / PhotoCraft 同层：铺满主区，遵循 MORI 的深色玻璃质感
+   （深色底 #101015、半透明玻璃条、细描边、胶囊输入、白色主按钮）。 */
 
 .mori-web-browser {
   position: absolute;
@@ -8,168 +10,242 @@
   flex-direction: column;
   border-radius: var(--mori-panel-radius, 26px);
   overflow: hidden;
-  background: #16161c;
+  background: #101015;
+  color: var(--mori-text, #e6e7ee);
+  font-family: "Microsoft YaHei", system-ui, "Segoe UI", sans-serif;
 }
 .mori-web-browser[hidden] { display: none !important; }
 
-.mori-wb-tabs {
+/* ---------- 顶栏（标签 + 导航） ---------- */
+.mori-wb-head {
   flex: 0 0 auto;
-  height: 32px;
   display: flex;
-  align-items: stretch;
-  gap: 3px;
-  padding: 4px 8px 0;
-  background: #1c1c24;
-  overflow-x: auto;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  background: linear-gradient(180deg, rgba(30, 30, 38, 0.98), rgba(21, 21, 28, 0.98));
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
-.mori-wb-tab {
-  flex: 0 0 auto;
-  min-width: 110px;
-  max-width: 180px;
+.mori-wb-row {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 0 8px;
-  border-radius: 8px 8px 0 0;
-  background: #121218;
-  color: rgba(230, 231, 238, 0.6);
-  cursor: pointer;
-  font-size: 11px;
+  min-width: 0;
 }
-.mori-wb-tab.is-active { background: #262630; color: #fff; }
-.mori-wb-tab span { flex: 1 1 auto; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+.mori-wb-tabs {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+.mori-wb-tabs::-webkit-scrollbar { display: none; }
+.mori-wb-tab {
+  flex: 0 1 auto;
+  min-width: 92px;
+  max-width: 196px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(236, 236, 238, 0.52);
+  cursor: pointer;
+  font-size: 12px;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+.mori-wb-tab:hover { background: rgba(255, 255, 255, 0.08); color: rgba(236, 236, 238, 0.86); }
+.mori-wb-tab.is-active {
+  background: rgba(255, 255, 255, 0.11);
+  color: #ececee;
+}
+.mori-wb-tab span {
+  flex: 1 1 auto;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 .mori-wb-tab b {
   flex: 0 0 auto;
   width: 16px;
   height: 16px;
   display: grid;
   place-items: center;
-  border-radius: 4px;
+  border-radius: 50%;
   font-weight: 400;
+  font-size: 12px;
+  opacity: 0.55;
+  transition: background 0.15s ease, opacity 0.15s ease;
 }
-.mori-wb-tab b:hover { background: rgba(255, 255, 255, 0.1); }
+.mori-wb-tab b:hover { background: rgba(255, 255, 255, 0.14); opacity: 1; }
 
 .mori-wb-bar {
   flex: 0 0 auto;
-  height: 38px;
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 0 8px;
-  background: #262630;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  min-width: 0;
 }
 .mori-wb-btn {
   flex: 0 0 auto;
-  height: 26px;
-  min-width: 28px;
-  padding: 0 8px;
-  border: 0;
-  border-radius: 6px;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 9px;
   background: transparent;
-  color: rgba(236, 236, 238, 0.7);
+  color: rgba(236, 236, 238, 0.52);
   font: inherit;
   font-size: 13px;
+  line-height: 1;
   cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
-.mori-wb-btn:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+.mori-wb-btn:hover {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+.mori-wb-btn:active { background: rgba(255, 255, 255, 0.14); }
+.mori-wb-btn svg { width: 15px; height: 15px; display: block; }
+.mori-wb-btn.is-new { margin-left: 2px; }
+.mori-wb-btn.is-close { color: rgba(236, 236, 238, 0.42); }
+.mori-wb-btn.is-close:hover { background: rgba(255, 96, 96, 0.16); border-color: rgba(255, 120, 120, 0.25); color: #ffd7d7; }
+
 .mori-wb-url {
   flex: 1 1 auto;
   min-width: 0;
-  height: 26px;
-  padding: 0 10px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 6px;
-  background: rgba(0, 0, 0, 0.25);
-  color: #e6e7ee;
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.26);
+  color: #ececee;
   font: inherit;
-  font-size: 11px;
+  font-size: 12px;
+  letter-spacing: 0.01em;
   outline: none;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
 }
-.mori-wb-url:focus { border-color: rgba(91, 124, 255, 0.55); }
+.mori-wb-url::placeholder { color: rgba(236, 236, 238, 0.3); }
+.mori-wb-url:focus {
+  border-color: rgba(124, 138, 255, 0.6);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35), 0 0 0 3px rgba(124, 138, 255, 0.12);
+}
 
-.mori-wb-views { flex: 1 1 auto; position: relative; overflow: hidden; }
+/* ---------- 内容区（原生子 Webview 覆盖其上） ---------- */
+.mori-wb-views {
+  flex: 1 1 auto;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  background: #0f0f14;
+}
 .mori-wb-view { position: absolute; inset: 0; display: none; }
 .mori-wb-view.is-active { display: block; }
+
+/* ---------- 新标签页（贴合 MORI 主页：点阵底 + 玻璃卡片 + 白色主按钮） ---------- */
 .mori-wb-home {
   position: absolute;
   inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(120% 100% at 50% 20%, #1b1a22 0%, #121117 65%, #0b0a10 100%);
+  background-color: #0e0e13;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1.2px);
+  background-size: 22px 22px;
 }
 .mori-wb-home[hidden] { display: none; }
 .mori-wb-home-inner {
-  width: min(560px, 82%);
+  width: min(520px, 82%);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 20px;
+  gap: 18px;
 }
 .mori-wb-home-title {
-  font-size: 18px;
-  font-weight: 600;
-  color: #ececee;
-  letter-spacing: -0.01em;
+  font-size: calc(15px * var(--mori-ui-scale, 1));
+  font-weight: 500;
+  color: rgba(236, 236, 238, 0.72);
+  letter-spacing: 0.03em;
 }
 .mori-wb-home-search {
   width: 100%;
   display: flex;
+  align-items: center;
   gap: 8px;
+  padding: 8px 8px 8px 16px;
+  border-radius: 18px;
+  background: rgba(30, 30, 34, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 18px 40px -24px rgba(0, 0, 0, 0.9);
+  transition: border-color 0.16s ease;
 }
+.mori-wb-home-search:focus-within { border-color: rgba(124, 138, 255, 0.5); }
 .mori-wb-home-input {
   flex: 1 1 auto;
   min-width: 0;
-  height: 44px;
-  padding: 0 16px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.06);
+  height: 34px;
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: #ececee;
   font: inherit;
-  font-size: 14px;
+  font-size: calc(13px * var(--mori-ui-scale, 1));
   outline: none;
 }
-.mori-wb-home-input:focus { border-color: rgba(91, 124, 255, 0.65); }
+.mori-wb-home-input::placeholder { color: rgba(236, 236, 238, 0.34); }
 .mori-wb-home-go {
   flex: 0 0 auto;
-  height: 44px;
-  padding: 0 22px;
+  height: 32px;
+  padding: 0 16px;
   border: 0;
-  border-radius: 999px;
-  background: linear-gradient(135deg, #5b7cff, #7c5cff);
-  color: #fff;
+  border-radius: 11px;
+  background: #ececee;
+  color: #101012;
   font: inherit;
-  font-size: 13px;
+  font-size: calc(12px * var(--mori-ui-scale, 1));
   font-weight: 600;
   cursor: pointer;
+  transition: background 0.15s ease;
 }
-.mori-wb-home-go:hover { filter: brightness(1.1); }
+.mori-wb-home-go:hover { background: #fff; }
 .mori-wb-home-shortcuts {
   display: flex;
-  gap: 14px;
+  align-items: center;
+  gap: 8px;
 }
 .mori-wb-shortcut {
-  display: flex;
-  flex-direction: column;
+  display: inline-flex;
   align-items: center;
-  gap: 7px;
-  width: 76px;
-  padding: 10px 0;
-  border: 1px solid transparent;
-  border-radius: 12px;
-  background: transparent;
-  color: rgba(236, 236, 238, 0.8);
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(236, 236, 238, 0.78);
   font: inherit;
-  font-size: 11px;
+  font-size: calc(12px * var(--mori-ui-scale, 1));
   cursor: pointer;
-  transition: background 0.16s ease, border-color 0.16s ease;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
 }
-.mori-wb-shortcut:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.12); }
-.mori-wb-shortcut img { width: 38px; height: 38px; border-radius: 10px; object-fit: cover; }
-
-
+.mori-wb-shortcut:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+.mori-wb-shortcut img { width: 18px; height: 18px; border-radius: 5px; object-fit: cover; display: block; }
 
 /* 浏览器打开时，主区其它页面让位，并定死互斥 */
 body.is-web-browser-open #mori-canvas-mount,

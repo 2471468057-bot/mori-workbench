@@ -71,16 +71,23 @@ let resizeObserver: ResizeObserver | null = null;
 /** 推开/收起动画期间为 true：此时不显示原生网页层，等动画到位再显示 */
 let sliding = false;
 
-/** 计算网页层应占用的逻辑像素区域（相对窗口客户区） */
+/**
+ * 计算网页层应占用的物理像素区域（相对窗口客户区）。
+ * 本机 WebView 的 devicePixelRatio（约 1.17）与 Tauri 的 scale_factor（1）不一致，
+ * getBoundingClientRect() 是 CSS 逻辑像素，必须乘 devicePixelRatio 才是真实物理像素，
+ * 否则原生网页层只会盖住内容区左上角约 85%。
+ */
 function viewBounds(): { x: number; y: number; width: number; height: number } {
   const target = viewsEl ?? root;
   if (!target) return { x: 0, y: 0, width: 0, height: 0 };
   const r = target.getBoundingClientRect();
+  // 元素自身若被 CSS transform / zoom 缩放，rect 已是变换后尺寸，再乘 dpr 即可。
+  const dpr = window.devicePixelRatio || 1;
   return {
-    x: Math.round(r.left),
-    y: Math.round(r.top),
-    width: Math.max(0, Math.round(r.width)),
-    height: Math.max(0, Math.round(r.height)),
+    x: Math.round(r.left * dpr),
+    y: Math.round(r.top * dpr),
+    width: Math.max(0, Math.round(r.width * dpr)),
+    height: Math.max(0, Math.round(r.height * dpr)),
   };
 }
 
@@ -122,14 +129,28 @@ function ensureRoot(): HTMLElement {
   el.className = "mori-web-browser";
   el.hidden = true;
   el.innerHTML = `
-    <div class="mori-wb-tabs" data-role="tabs"></div>
-    <div class="mori-wb-bar">
-      <button type="button" class="mori-wb-btn" data-act="back" title="后退">‹</button>
-      <button type="button" class="mori-wb-btn" data-act="fwd" title="前进">›</button>
-      <button type="button" class="mori-wb-btn" data-act="reload" title="刷新">↻</button>
-      <input type="text" class="mori-wb-url" data-role="url" placeholder="输入网址或搜索词" spellcheck="false" />
-      <button type="button" class="mori-wb-btn" data-act="new" title="新建标签">＋</button>
-      <button type="button" class="mori-wb-btn" data-act="close" title="关闭浏览器">×</button>
+    <div class="mori-wb-head">
+      <div class="mori-wb-row">
+        <div class="mori-wb-tabs" data-role="tabs"></div>
+        <button type="button" class="mori-wb-btn is-close" data-act="close" title="关闭浏览器" aria-label="关闭浏览器">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="mori-wb-row mori-wb-bar">
+        <button type="button" class="mori-wb-btn" data-act="back" title="后退" aria-label="后退">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <button type="button" class="mori-wb-btn" data-act="fwd" title="前进" aria-label="前进">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <button type="button" class="mori-wb-btn" data-act="reload" title="刷新" aria-label="刷新">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>
+        </button>
+        <input type="text" class="mori-wb-url" data-role="url" placeholder="输入网址或搜索词" spellcheck="false" />
+        <button type="button" class="mori-wb-btn is-new" data-act="new" title="新建标签" aria-label="新建标签">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </div>
     </div>
     <div class="mori-wb-views" data-role="views"></div>
   `;
