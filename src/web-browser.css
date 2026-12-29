@@ -21,11 +21,16 @@
   flex: 0 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  padding: 3px 8px 4px;
+  gap: 6px;
+  padding: 6px 8px 4px;
   background: linear-gradient(180deg, rgba(30, 30, 38, 0.98), rgba(21, 21, 28, 0.98));
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+/* 右上角 #mori-winbtns 的窗口按钮（最小化/关闭）占了面板右上角约 78×34px，
+   标签行右侧留出空间，避免浏览器按钮与窗口按钮重叠 */
+.mori-wb-head > .mori-wb-row:first-child {
+  padding-right: 78px;
 }
 .mori-wb-row {
   display: flex;

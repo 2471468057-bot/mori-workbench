@@ -139,9 +139,6 @@ function ensureRoot(): HTMLElement {
     <div class="mori-wb-head">
       <div class="mori-wb-row">
         <div class="mori-wb-tabs" data-role="tabs"></div>
-        <button type="button" class="mori-wb-btn is-close" data-act="close" title="关闭浏览器" aria-label="关闭浏览器">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-        </button>
       </div>
       <div class="mori-wb-row mori-wb-bar">
         <button type="button" class="mori-wb-btn" data-act="back" title="后退" aria-label="后退">
@@ -156,6 +153,9 @@ function ensureRoot(): HTMLElement {
         <input type="text" class="mori-wb-url" data-role="url" placeholder="输入网址或搜索词" spellcheck="false" />
         <button type="button" class="mori-wb-btn is-new" data-act="new" title="新建标签" aria-label="新建标签">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <button type="button" class="mori-wb-btn is-close" data-act="close" title="关闭浏览器" aria-label="关闭浏览器">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
       </div>
     </div>
