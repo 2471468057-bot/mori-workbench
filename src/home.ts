@@ -303,6 +303,7 @@ function initModeSwitch(): void {
     buttons.forEach((b) => b.classList.toggle("is-active", b.dataset.mode === next));
     card.classList.toggle("is-search", next === "search");
     if (shortcuts) shortcuts.hidden = next !== "search";
+    window.dispatchEvent(new CustomEvent("mori:home-mode-change", { detail: { mode: next } }));
     if (next === "search") {
       input.placeholder = "输入网址或搜索词，回车打开";
       input.focus();

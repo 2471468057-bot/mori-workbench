@@ -77,6 +77,13 @@ const PHRASES = [
   "把零散的想法整理成一条线",
 ];
 
+/** 搜索模式下的点阵标语 */
+const SEARCH_PHRASES = [
+  "搜索任何网页，灵感即刻抵达",
+  "输入网址，开启浏览",
+  "一键直达豆包，探索更多可能",
+];
+
 /** 一句文案保持不动的时长范围（毫秒）。 */
 const HOLD_MIN_MS = 3600;
 const HOLD_MAX_MS = 5200;
@@ -115,6 +122,31 @@ export function initDotText(canvas: HTMLCanvasElement): void {
   let phraseIndex = 0;
   let text = canvas.dataset.dotText ?? PHRASES[0] ?? "";
   if (!text.trim()) return;
+
+  // 搜索模式切换时换一套标语
+  let searchMode = false;
+  window.addEventListener("mori:home-mode-change", (e) => {
+    const isSearch = Boolean((e as CustomEvent<{ mode: string }>).detail?.mode === "search");
+    if (isSearch === searchMode) return;
+    searchMode = isSearch;
+    const list = searchMode ? SEARCH_PHRASES : PHRASES;
+    // 选一条与当前画布宽度最接近的标语，避免切换时主页上下跳动
+    const curW = canvas.getBoundingClientRect().width;
+    const probe = document.createElement("canvas").getContext("2d");
+    let best = list[0];
+    let bestDiff = Infinity;
+    if (probe) {
+      probe.font = `${FONT_WEIGHT} ${FONT_SIZE}px ${FONT_FAMILY}`;
+      for (const p of list) {
+        const diff = Math.abs(probe.measureText(p).width + PADDING * 2 - curW);
+        if (diff < bestDiff) { bestDiff = diff; best = p; }
+      }
+    }
+    text = best;
+    build(true);
+    burst();
+    start();
+  });
 
   /** 自动展示状态：idle（字形完整）/ scattered（已散开） */
   let autoPhase: "idle" | "scattered" = "idle";
