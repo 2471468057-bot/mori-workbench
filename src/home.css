@@ -315,15 +315,15 @@
   display: flex;
   align-items: center;
   gap: 2px;
-  width: max-content;
-  margin: 0 auto 10px;
+  width: auto;
+  margin: 0 6px 0 0;
   padding: 3px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.05);
 }
 .mori-mode-btn {
   height: 26px;
-  padding: 0 16px;
+  padding: 0 12px;
   border: 0;
   border-radius: 999px;
   background: transparent;
@@ -338,8 +338,8 @@
   color: #ececee;
 }
 
-/* 搜索模式：隐藏工具栏（模型/思考/图片等），只留输入框 */
-.mori-input-card.is-search .mori-input-tools { display: none; }
+/* 搜索模式：隐藏工具栏中除模式切换外的按钮，只留输入框 + 切换 */
+.mori-input-card.is-search .mori-input-tools > :not(.mori-mode-switch) { display: none; }
 .mori-input-card.is-search .mori-prompt-input { min-height: 46px; }
 .mori-search-shortcuts {
   display: flex;

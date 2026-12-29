@@ -267,18 +267,18 @@
 
         <!-- 输入卡片 -->
 <section class="mori-input-card">
-<div class="mori-mode-switch">
-  <button type="button" class="mori-mode-btn is-active" data-mode="chat">对话</button>
-  <button type="button" class="mori-mode-btn" data-mode="search">搜索</button>
-</div>
 <div class="mori-prompt-wrap">
             <textarea id="mori-prompt" class="mori-prompt-input" spellcheck="false"></textarea>
             <!-- 打字占位层：绝对覆盖在 textarea 上，不参与交互 -->
             <div id="mori-typing-placeholder" class="mori-typing-placeholder" aria-hidden="true"></div>
           </div>
 
-          <div class="mori-input-tools">
-            <button type="button" class="mori-tool is-icon" aria-label="添加" title="添加">
+<div class="mori-input-tools">
+<div class="mori-mode-switch">
+  <button type="button" class="mori-mode-btn is-active" data-mode="chat">对话</button>
+  <button type="button" class="mori-mode-btn" data-mode="search">搜索</button>
+</div>
+<button type="button" class="mori-tool is-icon" aria-label="添加" title="添加">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
             </button>
             <button type="button" class="mori-tool" title="模型">
