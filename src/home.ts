@@ -29,6 +29,7 @@ import {
   respondDshApproval,
 } from "./dsh-client";
 import { showCanvasView, showHomeView } from "./canvas/app";
+import { showWebBrowser, navigateWebBrowser } from "./web-browser";
 import { showProjectsPage, hideProjectsPage, createProject as createProjectInMenu, setOnOpenProject, type Project } from "./infinite-menu";
 
 
@@ -170,6 +171,7 @@ function syncSendState() {
 }
 
 function initHome(): void {
+  initModeSwitch();
   const gridCanvas = document.getElementById("mori-dotgrid") as HTMLCanvasElement | null;
   if (gridCanvas) initDotGrid(gridCanvas);
 
@@ -203,24 +205,7 @@ function initHome(): void {
       (send as HTMLButtonElement).disabled = !ready;
     };
     input.addEventListener("input", sync);
-    input.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !e.shiftKey) {
-        e.preventDefault();
-        const text = input.value.trim();
-        if (!text) return;
-        input.value = "";
-        syncSendState();
-        void openChat(text);
-      }
-    });
-    send.addEventListener("click", () => {
-      const text = input.value.trim();
-      if (!text) return;
-      input.value = "";
-      syncSendState();
-      // 发送后打开全屏对话页，由它接管后续流式回复
-      void openChat(text);
-    });
+    // 回车与发送按钮统一由 initModeSwitch 的 submit 处理（对话 / 搜索分流）
   }
 
   /* ---- PillNav：当前项圆点滑动 + 激活态 ---- */
@@ -301,6 +286,66 @@ function initHome(): void {
   setOnOpenProject((p) => showCanvas(p.id));
   initChatPage();
   initCanvasAgent();
+}
+
+/** 对话 / 搜索 模式切换（搜索模式复用主页输入卡片，提交时打开内嵌浏览器） */
+function initModeSwitch(): void {
+  const card = document.querySelector<HTMLElement>(".mori-input-card");
+  const input = document.getElementById("mori-prompt") as HTMLTextAreaElement | null;
+  const send = document.getElementById("mori-send") as HTMLButtonElement | null;
+  const shortcuts = document.querySelector<HTMLElement>(".mori-search-shortcuts");
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>(".mori-mode-btn"));
+  if (!card || !input) return;
+  let mode: "chat" | "search" = "chat";
+
+  const setMode = (next: "chat" | "search"): void => {
+    mode = next;
+    buttons.forEach((b) => b.classList.toggle("is-active", b.dataset.mode === next));
+    card.classList.toggle("is-search", next === "search");
+    if (shortcuts) shortcuts.hidden = next !== "search";
+    if (next === "search") {
+      input.placeholder = "输入网址或搜索词，回车打开";
+      input.focus();
+    } else {
+      input.placeholder = "";
+    }
+  };
+  buttons.forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode === "search" ? "search" : "chat")));
+
+  // 搜索模式下回车/发送 → 打开内嵌浏览器
+  const submit = (): void => {
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = "";
+    input.dispatchEvent(new Event("input"));
+    if (mode === "search") {
+      showWebBrowser();
+      navigateWebBrowser(text);
+    } else {
+      void openChat(text);
+    }
+  };
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      submit();
+    }
+  });
+  send?.addEventListener("click", submit);
+
+  // 快捷入口
+  document.querySelectorAll<HTMLButtonElement>(".mori-search-shortcut").forEach((b) => {
+    b.addEventListener("click", () => {
+      const url = b.dataset.url;
+      if (url) {
+        showWebBrowser();
+        navigateWebBrowser(url);
+      } else if (b.dataset.custom) {
+        showWebBrowser();
+        document.querySelector<HTMLInputElement>(".mori-wb-url")?.focus();
+      }
+    });
+  });
 }
 
 if (document.readyState === "loading") {

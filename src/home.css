@@ -309,6 +309,67 @@
   padding: 2px 4px;
   caret-color: #ececee;
 }
+
+/* 对话 / 搜索 切换 */
+.mori-mode-switch {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  width: max-content;
+  margin: 0 auto 10px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+}
+.mori-mode-btn {
+  height: 26px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(236, 236, 238, 0.5);
+  font: inherit;
+  font-size: calc(12px * var(--mori-ui-scale, 1));
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+.mori-mode-btn.is-active {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ececee;
+}
+
+/* 搜索模式：隐藏工具栏（模型/思考/图片等），只留输入框 */
+.mori-input-card.is-search .mori-input-tools { display: none; }
+.mori-input-card.is-search .mori-prompt-input { min-height: 46px; }
+.mori-search-shortcuts {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+.mori-search-shortcuts[hidden] { display: none; }
+.mori-search-shortcut {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 76px;
+  padding: 10px 0;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: rgba(236, 236, 238, 0.78);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+.mori-search-shortcut:hover {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+.mori-search-shortcut img { width: 38px; height: 38px; border-radius: 10px; object-fit: cover; }
+.mori-search-shortcut svg { width: 34px; height: 34px; padding: 4px; border-radius: 10px; background: rgba(255, 255, 255, 0.08); }
 /* ============================================================
    打字占位层
    · 绝对覆盖在 textarea 上，不拦截指针

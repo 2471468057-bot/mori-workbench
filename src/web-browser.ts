@@ -243,6 +243,14 @@ export function showWebBrowser(): void {
   );
 }
 
+/** 打开内嵌浏览器并导航到指定网址（供主页搜索模式调用） */
+export function navigateWebBrowser(url: string): void {
+  const el = ensureRoot();
+  if (el.hidden) showWebBrowser();
+  if (!tabs.length) addTab();
+  navigate(url);
+}
+
 export function hideWebBrowser(): void {
   const el = root;
   if (!el || el.hidden) return;
