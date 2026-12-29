@@ -353,18 +353,29 @@
 .mori-search-shortcut img { width: 16px; height: 16px; border-radius: 4px; object-fit: cover; }
 .mori-search-shortcut svg { width: 17px; height: 17px; }
 
-/* 搜索模式隐藏下方二级条（工作区 / 自动批准） */
-body.is-home-search-mode .mori-sub-strip { display: none !important; }
+/* 搜索模式：保留下方二级条，只显示快捷按钮（隐藏工作区 / 自动批准） */
+body.is-home-search-mode .mori-sub-strip > :not(.mori-search-shortcuts) { display: none !important; }
+body.is-home-search-mode .mori-sub-strip { justify-content: flex-start; }
+.mori-sub-strip .mori-search-shortcuts { margin-top: 0; }
+.mori-sub-strip .mori-search-shortcuts[hidden] { display: none; }
+.mori-sub-strip .mori-search-shortcuts { animation: mori-search-shortcuts-in .28s ease .08s both; }
+@keyframes mori-search-shortcuts-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 
 /* 模式切换：粒子散开 → 聚合（先散开再进入新态，不突然消失） */
 .mori-input-card .mori-prompt-wrap,
-.mori-input-card .mori-input-tools,
-.mori-input-card .mori-search-shortcuts {
+.mori-input-card .mori-input-tools {
   transition: opacity .18s ease, transform .18s ease;
 }
 .mori-input-card.is-switching .mori-prompt-wrap,
-.mori-input-card.is-switching .mori-input-tools,
-.mori-input-card.is-switching .mori-search-shortcuts {
+.mori-input-card.is-switching .mori-input-tools {
+  opacity: 0;
+  transform: translateY(4px);
+}
+.mori-sub-strip { transition: opacity .18s ease, transform .18s ease; }
+.mori-input-card.is-switching ~ .mori-sub-strip {
   opacity: 0;
   transform: translateY(4px);
 }
