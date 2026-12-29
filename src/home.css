@@ -338,15 +338,20 @@
   color: #ececee;
 }
 
-/* 搜索模式：和对话卡片同尺寸，只在工具行内替换按钮 */
-.mori-input-card.is-search .mori-input-tools > :not(.mori-mode-switch):not(.mori-search-extra)
+/* 搜索模式：和对话卡片同样小巧，保留发送按钮与下方快捷链接 */
+.mori-input-card.is-search .mori-input-tools > :not(.mori-mode-switch):not(.mori-tools-right)
   { display: none; }
 .mori-input-card.is-search .mori-input-tools { justify-content: flex-start; }
 .mori-input-card.is-search .mori-mode-switch { margin: 0 6px 0 0; }
-.mori-search-extra { display: flex; align-items: center; gap: 3px; }
-.mori-search-extra[hidden] { display: none; }
-.mori-search-extra .mori-search-shortcut img { width: 16px; height: 16px; border-radius: 4px; object-fit: cover; }
-.mori-search-extra .mori-search-shortcut svg { width: 17px; height: 17px; }
+.mori-search-shortcuts {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 6px;
+}
+.mori-search-shortcuts[hidden] { display: none; }
+.mori-search-shortcut img { width: 16px; height: 16px; border-radius: 4px; object-fit: cover; }
+.mori-search-shortcut svg { width: 17px; height: 17px; }
 
 /* 搜索模式隐藏下方二级条（工作区 / 自动批准） */
 body.is-home-search-mode .mori-sub-strip { display: none !important; }
@@ -354,12 +359,12 @@ body.is-home-search-mode .mori-sub-strip { display: none !important; }
 /* 模式切换：粒子散开 → 聚合（先散开再进入新态，不突然消失） */
 .mori-input-card .mori-prompt-wrap,
 .mori-input-card .mori-input-tools,
-.mori-input-card .mori-search-extra {
+.mori-input-card .mori-search-shortcuts {
   transition: opacity .18s ease, transform .18s ease;
 }
 .mori-input-card.is-switching .mori-prompt-wrap,
 .mori-input-card.is-switching .mori-input-tools,
-.mori-input-card.is-switching .mori-search-extra {
+.mori-input-card.is-switching .mori-search-shortcuts {
   opacity: 0;
   transform: translateY(4px);
 }
@@ -367,8 +372,8 @@ body.is-home-search-mode .mori-sub-strip { display: none !important; }
   position: absolute; inset: 0; width: 100%; height: 100%;
   pointer-events: none; z-index: 5;
 }
-
-打字占位层
+/* ============================================================
+   打字占位层
    · 绝对覆盖在 textarea 上，不拦截指针
    · 排版与输入框正文一致（同一字号/行高/内边距）
    · 只承载文字与光标，不参与任何输入
