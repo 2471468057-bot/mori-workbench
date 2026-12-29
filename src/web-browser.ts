@@ -1,22 +1,20 @@
 /**
- * web-browser.ts — MORI 软件内嵌多标签浏览器（从零重写）
+ * web-browser.ts — MORI 软件内嵌多标签浏览器
  *
- * 不再启动任何外置 Electron 窗口：浏览器直接作为主区内的一个页面（#mori-web-browser），
- * 与 ComfyUI / PhotoCraft 严格互斥。默认新标签页显示居中网址输入框与豆包快捷入口。
- *
- * 能力：
- *   · 多标签页（新建 / 关闭 / 切换）
- *   · 地址栏、后退、前进、刷新
- *   · iframe 加载外部网页（由用户在地址栏自行输入）
- *   · 出现/消失动画与 ComfyUI / PhotoCraft 一致
+ * 浏览器直接作为主区内的一个页面（#mori-web-browser），与 ComfyUI / PhotoCraft 严格互斥。
+ * 网页层使用 Tauri 原生子 Webview（见 src-tauri/src/web_browser.rs）：
+ *   · 可注入样式：细滚动条 + 左右宽度自适应（不出现横向滚动）
+ *   · 可接管 target="_blank / window.open 新窗口请求
+ * 多标签、地址栏、后退/前进/刷新、主页快捷入口仍由本模块（前端 UI）负责。
  */
 
 import "./web-browser.css";
+import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 
 const BLANK_URL = "about:blank";
 const DOUBAO_URL = "https://www.doubao.com/chat/";
-/** 搜索时使用的引擎（支持 iframe 内嵌，实测无 X-Frame-Options 限制） */
+/** 搜索时使用的引擎（支持内嵌，实测无 X-Frame-Options 限制） */
 const SEARCH_URL = "https://www.bing.com/search?q=";
 const SLIDE_MS = 420;
 const SLIDE_EASE = "ease-out";
@@ -37,8 +35,7 @@ function looksLikeUrl(raw: string): boolean {
   const m = s.match(/^([a-z0-9][a-z0-9-]*(\.[a-z0-9-]+)+)(:\d+)?([/?#].*)?$/i);
   if (!m) return false;
   const tld = m[1].split(".").pop()!.toLowerCase();
-  // 常见顶级域；纯小写词（如 blbl）不含点号也不匹配
-  return /^(com|cn|net|org|io|dev|app|ai|co|me|tv|xyz|top|site|info|biz|edu|gov|cc|jp|kr|us|uk|de|fr|ru|hk|tw|sg|ws|vip|pro|club|shop|online|cloud|tech|art|design|media|store|link|live|fun|icu|cyou|vip)$/.test(tld);
+  return /^(com|cn|net|org|io|dev|app|ai|co|me|tv|xyz|top|site|info|biz|edu|gov|cc|jp|kr|us|uk|de|fr|ru|hk|tw|sg|ws|vip|pro|club|shop|online|cloud|tech|art|design|media|store|link|live|fun|icu|cyou)$/.test(tld);
 }
 
 /** 把用户输入解析成最终要加载的 URL：网址直连，其余走搜索 */
@@ -53,12 +50,14 @@ export function resolveAddress(input: string): string {
 
 interface Tab {
   id: number;
+  /** 原生子 Webview 的 label */
+  label: string;
   url: string;
   title: string;
-  frame: HTMLIFrameElement;
   home: HTMLElement;
   el: HTMLElement;
-  loaded: boolean;
+  /** 是否已经为该标签创建过原生 Webview */
+  created: boolean;
 }
 
 let root: HTMLElement | null = null;
@@ -68,6 +67,50 @@ let urlEl: HTMLInputElement | null = null;
 let tabs: Tab[] = [];
 let activeId = 0;
 let seq = 0;
+let resizeObserver: ResizeObserver | null = null;
+
+/** 计算网页层应占用的逻辑像素区域（相对窗口客户区） */
+function viewBounds(): { x: number; y: number; width: number; height: number } {
+  const target = viewsEl ?? root;
+  if (!target) return { x: 0, y: 0, width: 0, height: 0 };
+  const r = target.getBoundingClientRect();
+  return {
+    x: Math.round(r.left),
+    y: Math.round(r.top),
+    width: Math.max(0, Math.round(r.width)),
+    height: Math.max(0, Math.round(r.height)),
+  };
+}
+
+/** 让原生网页层的显隐与当前活动标签、浏览器开关状态保持同步 */
+async function syncNativeViews(): Promise<void> {
+  try {
+    if (!isWebBrowserOpen()) {
+      await invoke("wb_hide_all");
+      return;
+    }
+    const t = active();
+    await invoke("wb_hide_all");
+    if (t && t.created) {
+      const b = viewBounds();
+      await invoke("wb_set_bounds", { label: t.label, ...b });
+      await invoke("wb_show", { label: t.label });
+    }
+  } catch {
+    /* 非 Tauri 环境忽略 */
+  }
+}
+
+async function syncActiveBounds(): Promise<void> {
+  try {
+    const t = active();
+    if (!t || !t.created || !isWebBrowserOpen()) return;
+    const b = viewBounds();
+    await invoke("wb_set_bounds", { label: t.label, ...b });
+  } catch {
+    /* ignore */
+  }
+}
 
 function ensureRoot(): HTMLElement {
   if (root && root.isConnected) return root;
@@ -82,7 +125,7 @@ function ensureRoot(): HTMLElement {
       <button type="button" class="mori-wb-btn" data-act="back" title="后退">‹</button>
       <button type="button" class="mori-wb-btn" data-act="fwd" title="前进">›</button>
       <button type="button" class="mori-wb-btn" data-act="reload" title="刷新">↻</button>
-      <input type="text" class="mori-wb-url" data-role="url" placeholder="输入网址" spellcheck="false" />
+      <input type="text" class="mori-wb-url" data-role="url" placeholder="输入网址或搜索词" spellcheck="false" />
       <button type="button" class="mori-wb-btn" data-act="new" title="新建标签">＋</button>
       <button type="button" class="mori-wb-btn" data-act="close" title="关闭浏览器">×</button>
     </div>
@@ -96,22 +139,17 @@ function ensureRoot(): HTMLElement {
 
   el.querySelectorAll<HTMLButtonElement>("[data-act]").forEach((b) => {
     b.addEventListener("click", () => {
+      const t = active();
       switch (b.dataset.act) {
-        case "back": {
-          const t = active();
-          try { t?.frame.contentWindow?.history.back(); } catch { /* ignore */ }
+        case "back":
+          if (t?.created) void invoke("wb_back", { label: t.label }).catch(() => {});
           break;
-        }
-        case "fwd": {
-          const t = active();
-          try { t?.frame.contentWindow?.history.forward(); } catch { /* ignore */ }
+        case "fwd":
+          if (t?.created) void invoke("wb_forward", { label: t.label }).catch(() => {});
           break;
-        }
-        case "reload": {
-          const t = active();
-          if (t?.loaded) t.frame.src = t.url + (t.url.includes("?") ? "&" : "?") + "_r=" + Date.now();
+        case "reload":
+          if (t?.created) void invoke("wb_reload", { label: t.label }).catch(() => {});
           break;
-        }
         case "new": addTab(); break;
         case "close": hideWebBrowser(); break;
       }
@@ -120,6 +158,14 @@ function ensureRoot(): HTMLElement {
   urlEl?.addEventListener("keydown", (e) => {
     if (e.key === "Enter") navigate(urlEl!.value);
   });
+
+  // 窗口或面板尺寸变化时，跟随更新原生网页层区域（左右自适应）
+  if (viewsEl && "ResizeObserver" in window) {
+    resizeObserver?.disconnect();
+    resizeObserver = new ResizeObserver(() => { void syncActiveBounds(); });
+    resizeObserver.observe(viewsEl);
+  }
+  window.addEventListener("resize", () => { void syncActiveBounds(); });
   return el;
 }
 
@@ -150,17 +196,19 @@ function activate(id: number): void {
   for (const t of tabs) {
     const on = t.id === id;
     t.el.classList.toggle("is-active", on);
-    t.home.hidden = !on || t.loaded;
-    t.frame.classList.toggle("is-active", on && t.loaded);
-    if (on && urlEl) urlEl.value = t.loaded ? t.url : "";
+    t.home.hidden = !on || t.created;
+    if (on && urlEl) urlEl.value = t.created ? t.url : "";
   }
   renderTabs();
+  void syncNativeViews();
 }
 
 function addTab(url = BLANK_URL): Tab {
   const el = ensureRoot();
   if (!viewsEl) throw new Error("浏览器视图容器缺失");
+  void el;
   const id = ++seq;
+  const label = `moriwb${id}`;
   const wrap = document.createElement("div");
   wrap.className = "mori-wb-view";
   viewsEl.appendChild(wrap);
@@ -184,12 +232,7 @@ function addTab(url = BLANK_URL): Tab {
   `;
   wrap.appendChild(home);
 
-  const frame = document.createElement("iframe");
-  frame.className = "mori-wb-frame";
-  frame.referrerPolicy = "no-referrer";
-  frame.title = "网页";
-  wrap.appendChild(frame);
-  const tab: Tab = { id, url, title: "新标签页", frame, home, el: wrap, loaded: false };
+  const tab: Tab = { id, label, url, title: "新标签页", home, el: wrap, created: false };
   tabs.push(tab);
 
   const homeInput = home.querySelector<HTMLInputElement>(".mori-wb-home-input")!;
@@ -202,15 +245,6 @@ function addTab(url = BLANK_URL): Tab {
     b.addEventListener("click", () => navigate(b.dataset.url || ""));
   });
 
-  frame.addEventListener("load", () => {
-    try {
-      const doc = frame.contentDocument;
-      if (doc?.title) {
-        tab.title = doc.title.slice(0, 24);
-        renderTabs();
-      }
-    } catch { /* 跨源正常，保留默认标题 */ }
-  });
   activate(id);
   return tab;
 }
@@ -218,7 +252,9 @@ function addTab(url = BLANK_URL): Tab {
 function closeTab(id: number): void {
   const idx = tabs.findIndex((t) => t.id === id);
   if (idx < 0) return;
-  tabs[idx].el.remove();
+  const closing = tabs[idx];
+  if (closing.created) void invoke("wb_close", { label: closing.label }).catch(() => {});
+  closing.el.remove();
   tabs.splice(idx, 1);
   if (activeId === id) {
     const next = tabs[Math.max(0, idx - 1)];
@@ -227,7 +263,16 @@ function closeTab(id: number): void {
     else addTab();
   } else {
     renderTabs();
+    void syncNativeViews();
   }
+}
+
+function titleFor(url: string): string {
+  if (/bing\.com\/search/.test(url)) {
+    const q = url.split("q=")[1] || "";
+    try { return `搜索：${decodeURIComponent(q)}`.slice(0, 24); } catch { return "搜索"; }
+  }
+  return url.replace(/^https?:\/\//i, "").split("/")[0];
 }
 
 function navigate(url: string): void {
@@ -236,13 +281,19 @@ function navigate(url: string): void {
   const u = resolveAddress(url);
   if (!u || u === BLANK_URL) return;
   t.url = u;
-  t.loaded = true;
-  t.title = /bing\.com\/search/.test(u) ? `搜索：${decodeURIComponent(u.split("q=")[1] || "")}`.slice(0, 24) : u.replace(/^https?:\/\//i, "").split("/")[0];
+  t.title = titleFor(u);
+  t.created = true;
   t.home.hidden = true;
-  t.frame.classList.add("is-active");
-  t.frame.src = u;
   if (urlEl) urlEl.value = u;
   renderTabs();
+  const b = viewBounds();
+  void invoke("wb_open", { label: t.label, url: u, ...b })
+    .then(() => syncNativeViews())
+    .catch((err) => {
+      t.title = "打开失败";
+      renderTabs();
+      window.alert(`打开页面失败：${String(err)}`);
+    });
 }
 
 export function isWebBrowserOpen(): boolean {
@@ -260,18 +311,23 @@ export function showWebBrowser(): void {
   document.querySelectorAll<HTMLElement>(".mori-cui-page, .pc-panel").forEach((p) => { p.hidden = true; });
   window.dispatchEvent(new Event("mori:close-projects"));
 
+  // 推屏动画期间先隐藏原生网页层，动画到位后再显示，避免原生层跟着移动/盖住动画
+  void invoke("wb_hide_all").catch(() => {});
   el.getAnimations().forEach((a) => a.cancel());
   el.hidden = false;
   document.body.classList.add("is-web-browser-open");
   if (!tabs.length) addTab();
   void el.offsetWidth;
-  el.animate(
+  const anim = el.animate(
     [
       { transform: "translateX(100%)", filter: `blur(${PANEL_BLUR})` },
       { transform: "translateX(0)", filter: "blur(0px)" },
     ],
     { duration: SLIDE_MS, easing: SLIDE_EASE },
   );
+  anim.finished
+    .then(() => { if (isWebBrowserOpen()) void syncNativeViews(); })
+    .catch(() => {});
 }
 
 /** 打开内嵌浏览器并导航到指定网址（供主页搜索模式调用） */
@@ -283,6 +339,8 @@ export function navigateWebBrowser(url: string): void {
 }
 
 export function hideWebBrowser(): void {
+  // 原生网页层必须立即隐藏，不等 DOM 面板动画
+  void invoke("wb_hide_all").catch(() => {});
   const el = root;
   if (!el || el.hidden) return;
   document.body.classList.remove("is-web-browser-open");
@@ -307,21 +365,38 @@ export function initWebBrowser(): void {
     else showWebBrowser();
   });
   window.addEventListener("mori:close-web-browser", hideWebBrowser);
-  // 主窗口里任何 target="_blank" 的新窗口请求（如 Bing 搜索结果链接）
+
+  // 主窗口或子 Webview 里任何 target="_blank" / window.open 请求
   // 由 Rust 侧 on_new_window 拦截后转发为 mori:open-url 事件，这里在内嵌浏览器里新开标签页。
   void listen<string>("mori:open-url", (event) => {
     const url = String(event.payload || "").trim();
     if (!url || !/^https?:\/\//i.test(url)) return;
     if (!isWebBrowserOpen()) showWebBrowser();
-    addTab();
-    // 直接对刚创建的活动标签执行导航
-    const target = tabs[tabs.length - 1];
-    if (target) {
-      activeId = target.id;
-      activate(target.id);
-      navigate(url);
-    }
+    const target = addTab();
+    activeId = target.id;
+    activate(target.id);
+    navigate(url);
   }).catch(() => { /* 非 Tauri 环境忽略 */ });
+
+  // 子 Webview 页面跳转（含页内点击）后同步地址栏与标题
+  void listen<{ label: string; url: string }>("mori:wb-url", (event) => {
+    const { label, url } = event.payload || { label: "", url: "" };
+    const t = tabs.find((x) => x.label === label);
+    if (!t || !url) return;
+    t.url = url;
+    t.title = titleFor(url);
+    if (t.id === activeId && urlEl) urlEl.value = url;
+    renderTabs();
+  }).catch(() => {});
+
+  void listen<{ label: string; title: string }>("mori:wb-title", (event) => {
+    const { label, title } = event.payload || { label: "", title: "" };
+    const t = tabs.find((x) => x.label === label);
+    if (!t || !title) return;
+    t.title = title.slice(0, 28);
+    renderTabs();
+  }).catch(() => {});
+
   // 点其它导航按钮时关闭
   document.addEventListener("click", (e) => {
     if (!isWebBrowserOpen()) return;

@@ -19,6 +19,7 @@ mod llama;
 mod api_tasks;
 mod builtin;
 mod doubao_cli;
+mod web_browser;
 
 #[cfg(windows)]
 use std::os::windows::process::CommandExt;
@@ -355,6 +356,7 @@ fn main() {
         .manage(dsh_bridge::BridgeState::default())
             .manage(llama::LlamaState::default())
         .manage(WindowSaver::default())
+        .manage(web_browser::BrowserState::default())
         .setup(|app| {
             // 主窗口由这里手动创建（tauri.conf.json 中已设 create:false），
             // 目的是挂载 on_new_window：WebView2/wry 在未注册处理器时会静默吞掉
@@ -581,6 +583,16 @@ fn main() {
             , doubao_cli::doubao_cli_logout
             , doubao_cli::doubao_cli_generate_image
             , doubao_cli::doubao_cli_generate_video
+            , web_browser::wb_open
+            , web_browser::wb_navigate
+            , web_browser::wb_set_bounds
+            , web_browser::wb_show
+            , web_browser::wb_hide
+            , web_browser::wb_close
+            , web_browser::wb_hide_all
+            , web_browser::wb_back
+            , web_browser::wb_forward
+            , web_browser::wb_reload
         ])
         .build(tauri::generate_context!())
         .expect("Tauri 应用启动失败")
