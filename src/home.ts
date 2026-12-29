@@ -308,6 +308,7 @@ function initModeSwitch(): void {
   let particles: Particle[] = [];
   let pRaf = 0;
 
+  /** 柔和的光点流：点击切换按钮后，一串小光点从按钮处沿水平方向轻轻飘过并淡出 */
   const playParticles = (onMid: () => void): void => {
     if (!pctx) { onMid(); return; }
     if (pRaf) cancelAnimationFrame(pRaf);
@@ -316,50 +317,57 @@ function initModeSwitch(): void {
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
     pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const cx = rect.width / 2;
-    const cy = rect.height / 2;
-    particles = Array.from({ length: 90 }, () => {
-      const a = Math.random() * Math.PI * 2;
-      const speed = 1.4 + Math.random() * 3.2;
+    // 以被点击的切换按钮为原点
+    const activeBtn = buttons.find((x) => x.classList.contains("is-active")) ?? null;
+    const br = activeBtn ? activeBtn.getBoundingClientRect() : null;
+    const originX = br ? br.left - rect.left + br.width / 2 : rect.width * 0.14;
+    const originY = br ? br.top - rect.top + br.height / 2 : rect.height - 26;
+    interface Spark { x0: number; y0: number; x: number; y: number; vx: number; vy: number; r: number; delay: number; life: number; hue: number; }
+    const count = 26;
+    const sparks: Spark[] = Array.from({ length: count }, (_, i) => {
+      const delay = (i / count) * 0.22 + Math.random() * 0.05;
+      const angle = -0.16 + Math.random() * 0.32;
       return {
-        x: cx + (Math.random() - 0.5) * rect.width * 0.65,
-        y: cy + (Math.random() - 0.5) * rect.height * 0.5,
-        vx: Math.cos(a) * speed,
-        vy: Math.sin(a) * speed,
-        a: 1,
-        r: 0.8 + Math.random() * 1.4,
+        x0: originX + (Math.random() - 0.5) * 34,
+        y0: originY + (Math.random() - 0.5) * 6,
+        x: 0, y: 0,
+        vx: 0.9 + Math.random() * 1.1,
+        vy: Math.sin(angle) * 0.55,
+        r: 0.9 + Math.random() * 1.3,
+        delay,
+        life: 0.42 + Math.random() * 0.2,
+        hue: 212 + Math.random() * 26,
       };
     });
-    let frame = 0;
+    for (const s of sparks) { s.x = s.x0; s.y = s.y0; }
+    const start = performance.now();
     let switched = false;
-    const tick = (): void => {
-      frame++;
+    const total = 720;
+    const tick = (now: number): void => {
+      const t = (now - start) / 1000;
+      const gt = now - start;
       pctx.clearRect(0, 0, rect.width, rect.height);
-      // 0-14 帧散开，14 帧切换 UI，14-34 帧聚合回中心并淡出
-      const gathering = frame >= 14;
-      if (gathering && !switched) { switched = true; onMid(); }
-      for (const p of particles) {
-        if (gathering) {
-          p.vx += (cx - p.x) * 0.035;
-          p.vy += (cy - p.y) * 0.035;
-          p.vx *= 0.88;
-          p.vy *= 0.88;
-          p.a = Math.max(0, p.a - 0.045);
-        } else {
-          p.x += p.vx;
-          p.y += p.vy;
-          p.a = Math.max(0.25, p.a - 0.02);
-        }
-        if (p.a > 0.01) {
-          pctx.globalAlpha = p.a;
-          pctx.fillStyle = "#9fb4ff";
-          pctx.beginPath();
-          pctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          pctx.fill();
-        }
+      if (!switched && t >= 0.2) { switched = true; onMid(); }
+      for (const s of sparks) {
+        const lt = t - s.delay;
+        if (lt <= 0 || lt >= s.life) continue;
+        const k = lt / s.life;
+        // 缓出：起步快，随后轻轻减速；轨迹微微向上扬起
+        const ease = 1 - Math.pow(1 - k, 2.2);
+        s.x = s.x0 + s.vx * 95 * ease;
+        s.y = s.y0 + s.vy * 46 * ease - Math.sin(k * Math.PI) * 5;
+        const alpha = Math.sin(Math.min(1, k * 4) * Math.PI * 0.5) * Math.pow(1 - k, 1.5);
+        const radius = s.r * (1 - 0.55 * k);
+        const grad = pctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, radius * 4.5);
+        grad.addColorStop(0, `hsla(${s.hue}, 100%, 78%, ${alpha * 0.9})`);
+        grad.addColorStop(0.35, `hsla(${s.hue}, 90%, 66%, ${alpha * 0.35})`);
+        grad.addColorStop(1, `hsla(${s.hue}, 90%, 60%, 0)`);
+        pctx.fillStyle = grad;
+        pctx.beginPath();
+        pctx.arc(s.x, s.y, radius * 4.5, 0, Math.PI * 2);
+        pctx.fill();
       }
-      pctx.globalAlpha = 1;
-      if (frame < 34) pRaf = requestAnimationFrame(tick);
+      if (gt < total) { pRaf = requestAnimationFrame(tick); }
       else { pctx.clearRect(0, 0, rect.width, rect.height); pRaf = 0; switching = false; }
     };
     pRaf = requestAnimationFrame(tick);
