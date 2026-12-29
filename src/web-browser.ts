@@ -12,6 +12,7 @@
  */
 
 import "./web-browser.css";
+import { listen } from "@tauri-apps/api/event";
 
 const BLANK_URL = "about:blank";
 const DOUBAO_URL = "https://www.doubao.com/chat/";
@@ -306,6 +307,21 @@ export function initWebBrowser(): void {
     else showWebBrowser();
   });
   window.addEventListener("mori:close-web-browser", hideWebBrowser);
+  // 主窗口里任何 target="_blank" 的新窗口请求（如 Bing 搜索结果链接）
+  // 由 Rust 侧 on_new_window 拦截后转发为 mori:open-url 事件，这里在内嵌浏览器里新开标签页。
+  void listen<string>("mori:open-url", (event) => {
+    const url = String(event.payload || "").trim();
+    if (!url || !/^https?:\/\//i.test(url)) return;
+    if (!isWebBrowserOpen()) showWebBrowser();
+    addTab();
+    // 直接对刚创建的活动标签执行导航
+    const target = tabs[tabs.length - 1];
+    if (target) {
+      activeId = target.id;
+      activate(target.id);
+      navigate(url);
+    }
+  }).catch(() => { /* 非 Tauri 环境忽略 */ });
   // 点其它导航按钮时关闭
   document.addEventListener("click", (e) => {
     if (!isWebBrowserOpen()) return;

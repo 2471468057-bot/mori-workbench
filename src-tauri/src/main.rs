@@ -8,7 +8,7 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::OnceLock;
-use tauri::Manager;
+use tauri::{Emitter, Manager};
 
 mod window_state;
 mod dsh_bridge;
@@ -356,6 +356,32 @@ fn main() {
             .manage(llama::LlamaState::default())
         .manage(WindowSaver::default())
         .setup(|app| {
+            // 主窗口由这里手动创建（tauri.conf.json 中已设 create:false），
+            // 目的是挂载 on_new_window：WebView2/wry 在未注册处理器时会静默吞掉
+            // target="_blank" 的新窗口请求（Bing 搜索结果全是 target="_blank"），
+            // 表现为内嵌浏览器里点击搜索结果毫无反应。
+            // 这里把新窗口请求转成 "mori:open-url" 事件，由前端内嵌浏览器新开标签页打开。
+            {
+                let handle = app.handle().clone();
+                let cfg = app
+                    .config()
+                    .app
+                    .windows
+                    .iter()
+                    .find(|w| w.label == "main")
+                    .cloned()
+                    .ok_or_else(|| "tauri.conf.json 缺少 main 窗口配置".to_string())?;
+                let emit_handle = handle.clone();
+                tauri::WebviewWindowBuilder::from_config(&handle, &cfg)
+                    .map_err(|e| e.to_string())?
+                    .on_new_window(move |url, _features| {
+                        let _ = emit_handle.emit("mori:open-url", url.to_string());
+                        tauri::webview::NewWindowResponse::Deny
+                    })
+                    .build()
+                    .map_err(|e| e.to_string())?;
+            }
+
             // ── 固定窗口尺寸 + 贴右边缘 ──
             // 每次都强制成 1729×894（逻辑像素），避免 Windows/Tauri 恢复上次关闭时的尺寸，
             // 保证「打开就是固定大小」。用 LogicalSize 是因为 1729 是 CSS 逻辑像素基准，

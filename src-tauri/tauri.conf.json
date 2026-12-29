@@ -25,6 +25,7 @@
                 "noRedirectionBitmap": true,
                 "backgroundColor": "#00000000",
                 "visible": true,
+                "create": false,
                 "dragDropEnabled": false,
                 "center": true
             }
