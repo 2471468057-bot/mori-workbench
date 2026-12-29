@@ -378,6 +378,9 @@ fn mori_browser_launch() -> Result<String, String> {
         let mut c = Command::new(&exe);
         // 传目录而非 main.cjs：Electron 按 package.json 的 main 启动。
         // 不用 CREATE_NO_WINDOW：Electron 是 GUI 程序，不弹黑框，抑制标志反而可能影响窗口创建。
+        // 关键：DSH 环境注入了 ELECTRON_RUN_AS_NODE=1，会让 electron.exe 退化为纯 Node
+        // 导致 require('electron') 报 MODULE_NOT_FOUND；启动 GUI 必须清除它。
+        c.env_remove("ELECTRON_RUN_AS_NODE");
         c.arg(&app_dir_path)
             .arg("--mori-import-dir")
             .arg(&app_dir);
@@ -385,7 +388,12 @@ fn mori_browser_launch() -> Result<String, String> {
     }
     #[cfg(not(windows))]
     {
-        Command::new(&exe).arg(&app_dir_path).arg("--mori-import-dir").arg(&app_dir).spawn()
+        Command::new(&exe)
+            .env_remove("ELECTRON_RUN_AS_NODE")
+            .arg(&app_dir_path)
+            .arg("--mori-import-dir")
+            .arg(&app_dir)
+            .spawn()
             .map_err(|e| format!("启动浏览器失败：{e}"))?;
     }
     Ok(app_dir.to_string_lossy().to_string())
