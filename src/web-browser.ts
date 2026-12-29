@@ -77,17 +77,24 @@ let sliding = false;
  * getBoundingClientRect() 是 CSS 逻辑像素，必须乘 devicePixelRatio 才是真实物理像素，
  * 否则原生网页层只会盖住内容区左上角约 85%。
  */
-function viewBounds(): { x: number; y: number; width: number; height: number } {
+function viewBounds(): { x: number; y: number; width: number; height: number; radius: number } {
   const target = viewsEl ?? root;
-  if (!target) return { x: 0, y: 0, width: 0, height: 0 };
+  if (!target) return { x: 0, y: 0, width: 0, height: 0, radius: 0 };
   const r = target.getBoundingClientRect();
   // 元素自身若被 CSS transform / zoom 缩放，rect 已是变换后尺寸，再乘 dpr 即可。
   const dpr = window.devicePixelRatio || 1;
+  // 面板底部圆角：与 .mori-web-browser 的 border-radius 一致（取 CSS 变量）
+  const cssRadius = parseFloat(
+    getComputedStyle(root ?? target).borderBottomLeftRadius
+      || getComputedStyle(document.documentElement).getPropertyValue("--mori-panel-radius")
+      || "26",
+  );
   return {
     x: Math.round(r.left * dpr),
     y: Math.round(r.top * dpr),
     width: Math.max(0, Math.round(r.width * dpr)),
     height: Math.max(0, Math.round(r.height * dpr)),
+    radius: Math.round((Number.isFinite(cssRadius) ? cssRadius : 26) * dpr),
   };
 }
 

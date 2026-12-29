@@ -16,7 +16,9 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 base64 = "0.22"
 # 共享读 doubao CLI 登录日志（避免与登录子进程的文件锁冲突）
-windows-sys = { version = "0.59", features = ["Win32_Storage_FileSystem", "Win32_Foundation", "Win32_Security"] }
+windows-sys = { version = "0.59", features = ["Win32_Storage_FileSystem", "Win32_Foundation", "Win32_Security", "Win32_Graphics_Gdi", "Win32_UI_WindowsAndMessaging"] }
+# 浏览器原生子 Webview 的底部圆角裁剪：通过 WebView2 controller 的 ParentWindow(HWND) 调 SetWindowRgn。
+windows = { version = "0.62", features = ["Win32_Foundation"] }
 rfd = "0.15"
 # 纯 Rust 解码 + 缩放生成缩略图（替代启动 Python 子进程，避免拖入卡顿）
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "bmp"] }

@@ -42,6 +42,66 @@ fn physical_rect(x: f64, y: f64, width: f64, height: f64) -> Rect {
     }
 }
 
+/// 给原生子 Webview 窗口裁剪出底部两个圆角（顶部与顶栏相接，保持直角）。
+/// 原生子窗口绘制在网页 DOM 之上，DOM 的 border-radius 裁不到它，所以用 Win32 窗口区域实现。
+#[cfg(windows)]
+fn clip_rounded_bottom(hwnd_raw: *mut std::ffi::c_void, width: u32, height: u32, radius: u32) {
+    use windows_sys::Win32::Graphics::Gdi::{
+        CombineRgn, CreateRectRgn, CreateRoundRectRgn, DeleteObject, SetWindowRgn, RGN_OR,
+    };
+    if hwnd_raw.is_null() || width <= 1 || height <= 1 {
+        return;
+    }
+    let hwnd = hwnd_raw as windows_sys::Win32::Foundation::HWND;
+    let w = width as i32;
+    let h = height as i32;
+    // 半径不能超过高度的一半，否则上下圆角会互相咬合
+    let r = radius.min(height / 2) as i32;
+    unsafe {
+        if r <= 0 {
+            // 清除裁剪区域
+            let _ = SetWindowRgn(hwnd, std::ptr::null_mut(), 1);
+            return;
+        }
+        // 四角圆角区域
+        let round = CreateRoundRectRgn(0, 0, w + 1, h + 1, r * 2 + 1, r * 2 + 1);
+        // 顶部直角补块（盖住上方的两个圆角缺口）
+        let top = CreateRectRgn(0, 0, w, r + 1);
+        let combined = CreateRectRgn(0, 0, 0, 0);
+        if round.is_null() || top.is_null() || combined.is_null() {
+            if !round.is_null() { let _ = DeleteObject(round as _); }
+            if !top.is_null() { let _ = DeleteObject(top as _); }
+            if !combined.is_null() { let _ = DeleteObject(combined as _); }
+            return;
+        }
+        let _ = CombineRgn(combined, round, top, RGN_OR);
+        let _ = DeleteObject(round as _);
+        let _ = DeleteObject(top as _);
+        // 成功后区域归窗口所有，由系统释放；失败则自己释放
+        if SetWindowRgn(hwnd, combined, 1) == 0 {
+            let _ = DeleteObject(combined as _);
+        }
+    }
+}
+
+/// 把底部圆角裁剪应用到某个原生子 Webview 上（坐标/尺寸用物理像素）。
+#[cfg(windows)]
+fn apply_round_clip(wv: &Webview, width: f64, height: f64, radius: Option<f64>) {
+    let w = width.max(0.0).round() as u32;
+    let h = height.max(0.0).round() as u32;
+    let r = radius.unwrap_or(0.0).max(0.0).round() as u32;
+    let _ = wv.with_webview(move |pw| {
+        let controller = pw.controller();
+        let mut hwnd = windows::Win32::Foundation::HWND(std::ptr::null_mut());
+        if unsafe { controller.ParentWindow(&mut hwnd) }.is_ok() {
+            clip_rounded_bottom(hwnd.0, w, h, r);
+        }
+    });
+}
+
+#[cfg(not(windows))]
+fn apply_round_clip(_wv: &Webview, _width: f64, _height: f64, _radius: Option<f64>) {}
+
 /// 文档创建时注入到网页（含子帧）的样式与自适应脚本。
 const WB_INIT_SCRIPT: &str = r#"(function(){
   try { if (window.top !== window) return; } catch (e) { return; }
@@ -90,6 +150,7 @@ pub async fn wb_open(
     y: f64,
     width: f64,
     height: f64,
+    radius: Option<f64>,
 ) -> Result<(), String> {
     let parsed: tauri::Url = url.parse().map_err(|e| format!("网址无效：{e}"))?;
 
@@ -102,6 +163,7 @@ pub async fn wb_open(
     if let Some(wv) = existing {
         wv.set_bounds(physical_rect(x, y, width, height))
             .map_err(|e| format!("设置浏览器区域失败：{e}"))?;
+        apply_round_clip(&wv, width, height, radius);
         wv.navigate(parsed)
             .map_err(|e| format!("页面导航失败：{e}"))?;
         let _ = wv.hide();
@@ -149,6 +211,7 @@ pub async fn wb_open(
 
     // 先隐藏，等前端通知面板动画结束再显示，避免盖住切换动画。
     let _ = wv.hide();
+    apply_round_clip(&wv, width, height, radius);
 
     state
         .views
@@ -187,6 +250,7 @@ pub fn wb_set_bounds(
     y: f64,
     width: f64,
     height: f64,
+    radius: Option<f64>,
 ) -> Result<(), String> {
     let wv = {
         let guard = state
@@ -198,6 +262,7 @@ pub fn wb_set_bounds(
     if let Some(wv) = wv {
         wv.set_bounds(physical_rect(x, y, width, height))
             .map_err(|e| format!("设置浏览器区域失败：{e}"))?;
+        apply_round_clip(&wv, width, height, radius);
     }
     Ok(())
 }
