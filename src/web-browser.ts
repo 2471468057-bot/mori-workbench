@@ -15,9 +15,40 @@ import "./web-browser.css";
 
 const BLANK_URL = "about:blank";
 const DOUBAO_URL = "https://www.doubao.com/chat/";
+/** 搜索时使用的引擎（支持 iframe 内嵌，实测无 X-Frame-Options 限制） */
+const SEARCH_URL = "https://www.bing.com/search?q=";
 const SLIDE_MS = 420;
 const SLIDE_EASE = "ease-out";
 const PANEL_BLUR = "18px";
+
+/**
+ * 判断输入的是网址还是搜索词。
+ *   网址：带协议、以 www. 开头、或含点号且顶级域合法（如 example.com/a）
+ *   其余（如 blbl、中文句子、多词短语）→ 当作搜索词走搜索引擎
+ */
+function looksLikeUrl(raw: string): boolean {
+  const s = raw.trim();
+  if (!s || /\s/.test(s)) return false;
+  if (/^https?:\/\//i.test(s)) return true;
+  if (/^localhost(:\d+)?(\/.*)?$/i.test(s)) return true;
+  if (/^(\d{1,3}\.){3}\d{1,3}(:\d+)?(\/.*)?$/.test(s)) return true;
+  if (/^www\./i.test(s)) return true;
+  const m = s.match(/^([a-z0-9][a-z0-9-]*(\.[a-z0-9-]+)+)(:\d+)?([/?#].*)?$/i);
+  if (!m) return false;
+  const tld = m[1].split(".").pop()!.toLowerCase();
+  // 常见顶级域；纯小写词（如 blbl）不含点号也不匹配
+  return /^(com|cn|net|org|io|dev|app|ai|co|me|tv|xyz|top|site|info|biz|edu|gov|cc|jp|kr|us|uk|de|fr|ru|hk|tw|sg|ws|vip|pro|club|shop|online|cloud|tech|art|design|media|store|link|live|fun|icu|cyou|vip)$/.test(tld);
+}
+
+/** 把用户输入解析成最终要加载的 URL：网址直连，其余走搜索 */
+export function resolveAddress(input: string): string {
+  const s = input.trim();
+  if (!s) return BLANK_URL;
+  if (looksLikeUrl(s)) {
+    return /^https?:\/\//i.test(s) ? s : `https://${s}`;
+  }
+  return SEARCH_URL + encodeURIComponent(s);
+}
 
 interface Tab {
   id: number;
@@ -201,12 +232,11 @@ function closeTab(id: number): void {
 function navigate(url: string): void {
   const t = active();
   if (!t) return;
-  let u = url.trim();
-  if (!u) return;
-  if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+  const u = resolveAddress(url);
+  if (!u || u === BLANK_URL) return;
   t.url = u;
   t.loaded = true;
-  t.title = u.replace(/^https?:\/\//i, "").split("/")[0];
+  t.title = /bing\.com\/search/.test(u) ? `搜索：${decodeURIComponent(u.split("q=")[1] || "")}`.slice(0, 24) : u.replace(/^https?:\/\//i, "").split("/")[0];
   t.home.hidden = true;
   t.frame.classList.add("is-active");
   t.frame.src = u;
