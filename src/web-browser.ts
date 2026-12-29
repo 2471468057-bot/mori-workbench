@@ -2,18 +2,18 @@
  * web-browser.ts — MORI 软件内嵌多标签浏览器（从零重写）
  *
  * 不再启动任何外置 Electron 窗口：浏览器直接作为主区内的一个页面（#mori-web-browser），
- * 与 ComfyUI / PhotoCraft 严格互斥。默认打开豆包网页版（走网页每日免费额度）。
+ * 与 ComfyUI / PhotoCraft 严格互斥。默认打开空白新标签页，由用户自行输入网址。
  *
  * 能力：
  *   · 多标签页（新建 / 关闭 / 切换）
- *   · 地址栏、后退、前进、刷新、豆包首页
- *   · iframe 加载外部网页（同源策略不影响页面显示；豆包确实允许被 iframe 嵌入）
+ *   · 地址栏、后退、前进、刷新
+ *   · iframe 加载外部网页（由用户在地址栏自行输入）
  *   · 出现/消失动画与 ComfyUI / PhotoCraft 一致
  */
 
 import "./web-browser.css";
 
-const DOUBAO_URL = "https://www.doubao.com/chat/";
+const BLANK_URL = "about:blank";
 const SLIDE_MS = 420;
 const SLIDE_EASE = "ease-out";
 const PANEL_BLUR = "18px";
@@ -48,7 +48,6 @@ function ensureRoot(): HTMLElement {
       <button type="button" class="mori-wb-btn" data-act="fwd" title="前进">›</button>
       <button type="button" class="mori-wb-btn" data-act="reload" title="刷新">↻</button>
       <input type="text" class="mori-wb-url" data-role="url" placeholder="输入网址" spellcheck="false" />
-      <button type="button" class="mori-wb-btn" data-act="doubao" title="豆包首页">豆包</button>
       <button type="button" class="mori-wb-btn" data-act="new" title="新建标签">＋</button>
       <button type="button" class="mori-wb-btn" data-act="close" title="关闭浏览器">×</button>
     </div>
@@ -78,7 +77,6 @@ function ensureRoot(): HTMLElement {
           if (t) t.frame.src = t.url + (t.url.includes("?") ? "&" : "?") + "_r=" + Date.now();
           break;
         }
-        case "doubao": navigate(DOUBAO_URL); break;
         case "new": addTab(); break;
         case "close": hideWebBrowser(); break;
       }
@@ -122,7 +120,7 @@ function activate(id: number): void {
   renderTabs();
 }
 
-function addTab(url = DOUBAO_URL): Tab {
+function addTab(url = BLANK_URL): Tab {
   const el = ensureRoot();
   if (!viewsEl) throw new Error("浏览器视图容器缺失");
   const id = ++seq;
@@ -132,7 +130,7 @@ function addTab(url = DOUBAO_URL): Tab {
   frame.referrerPolicy = "no-referrer";
   frame.title = "网页";
   viewsEl.appendChild(frame);
-  const tab: Tab = { id, url, title: "豆包", frame, el: frame };
+  const tab: Tab = { id, url, title: "新标签页", frame, el: frame };
   tabs.push(tab);
   frame.addEventListener("load", () => {
     try {
