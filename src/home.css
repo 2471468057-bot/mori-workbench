@@ -338,61 +338,37 @@
   color: #ececee;
 }
 
-/* 搜索模式：隐藏工具栏中除模式切换外的按钮，只留输入框 + 切换 */
-.mori-input-card.is-search .mori-input-tools > :not(.mori-mode-switch) { display: none; }
-.mori-input-card.is-search {
-  padding: 15px 16px 10px;
-  border-radius: 20px;
-  border-bottom-left-radius: 14px;
-  border-bottom-right-radius: 14px;
-}
-.mori-input-card.is-search .mori-prompt-input {
-  min-height: 54px;
-  font-size: calc(13px * var(--mori-ui-scale, 1));
-  padding: 2px 4px;
-  border-radius: 0;
-  background: transparent;
-}
-.mori-input-card.is-search .mori-input-tools {
-  justify-content: flex-start;
-  margin-top: 6px;
-}
-.mori-input-card.is-search .mori-mode-switch { margin: 0; }
-.mori-search-shortcuts {
-  display: flex;
-  justify-content: flex-start;
-  gap: 3px;
-  margin-top: 6px;
-}
-.mori-search-shortcuts[hidden] { display: none; }
-.mori-search-shortcut {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 5px;
-  height: 26px;
-  padding: 0 8px;
-  border: 0;
-  border-radius: 7px;
-  background: transparent;
-  color: rgba(236, 236, 238, 0.52);
-  font: inherit;
-  font-size: calc(12px * var(--mori-ui-scale, 1));
-  cursor: pointer;
-  transition: background 0.16s ease, color 0.16s ease;
-}
-.mori-search-shortcut:hover {
-  background: #ffffff14;
-  border-color: var(--mori-border);
-  color: #ececee;
-}
-.mori-search-shortcut img { width: 16px; height: 16px; border-radius: 4px; object-fit: cover; }
-.mori-search-shortcut svg { width: 16px; height: 16px; padding: 0; border-radius: 0; background: none; }
+/* 搜索模式：和对话卡片同尺寸，只在工具行内替换按钮 */
+.mori-input-card.is-search .mori-input-tools > :not(.mori-mode-switch):not(.mori-search-extra)
+  { display: none; }
+.mori-input-card.is-search .mori-input-tools { justify-content: flex-start; }
+.mori-input-card.is-search .mori-mode-switch { margin: 0 6px 0 0; }
+.mori-search-extra { display: flex; align-items: center; gap: 3px; }
+.mori-search-extra[hidden] { display: none; }
+.mori-search-extra .mori-search-shortcut img { width: 16px; height: 16px; border-radius: 4px; object-fit: cover; }
+.mori-search-extra .mori-search-shortcut svg { width: 17px; height: 17px; }
 
 /* 搜索模式隐藏下方二级条（工作区 / 自动批准） */
 body.is-home-search-mode .mori-sub-strip { display: none !important; }
-/* ============================================================
-   打字占位层
+
+/* 模式切换：粒子散开 → 聚合（先散开再进入新态，不突然消失） */
+.mori-input-card .mori-prompt-wrap,
+.mori-input-card .mori-input-tools,
+.mori-input-card .mori-search-extra {
+  transition: opacity .18s ease, transform .18s ease;
+}
+.mori-input-card.is-switching .mori-prompt-wrap,
+.mori-input-card.is-switching .mori-input-tools,
+.mori-input-card.is-switching .mori-search-extra {
+  opacity: 0;
+  transform: translateY(4px);
+}
+#mori-mode-particles {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 5;
+}
+
+打字占位层
    · 绝对覆盖在 textarea 上，不拦截指针
    · 排版与输入框正文一致（同一字号/行高/内边距）
    · 只承载文字与光标，不参与任何输入

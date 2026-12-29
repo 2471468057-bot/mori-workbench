@@ -297,20 +297,93 @@ function initModeSwitch(): void {
   const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>(".mori-mode-btn"));
   if (!card || !input) return;
   let mode: "chat" | "search" = "chat";
+  let switching = false;
+
+  // 粒子画布：切换时先散开、再聚合（与点阵标题同风格）
+  const canvas = document.createElement("canvas");
+  canvas.id = "mori-mode-particles";
+  card.appendChild(canvas);
+  const pctx = canvas.getContext("2d");
+  interface Particle { x: number; y: number; vx: number; vy: number; a: number; r: number; }
+  let particles: Particle[] = [];
+  let pRaf = 0;
+
+  const playParticles = (onMid: () => void): void => {
+    if (!pctx) { onMid(); return; }
+    if (pRaf) cancelAnimationFrame(pRaf);
+    const rect = card.getBoundingClientRect();
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const cx = rect.width / 2;
+    const cy = rect.height / 2;
+    particles = Array.from({ length: 90 }, () => {
+      const a = Math.random() * Math.PI * 2;
+      const speed = 1.4 + Math.random() * 3.2;
+      return {
+        x: cx + (Math.random() - 0.5) * rect.width * 0.65,
+        y: cy + (Math.random() - 0.5) * rect.height * 0.5,
+        vx: Math.cos(a) * speed,
+        vy: Math.sin(a) * speed,
+        a: 1,
+        r: 0.8 + Math.random() * 1.4,
+      };
+    });
+    let frame = 0;
+    let switched = false;
+    const tick = (): void => {
+      frame++;
+      pctx.clearRect(0, 0, rect.width, rect.height);
+      // 0-14 帧散开，14 帧切换 UI，14-34 帧聚合回中心并淡出
+      const gathering = frame >= 14;
+      if (gathering && !switched) { switched = true; onMid(); }
+      for (const p of particles) {
+        if (gathering) {
+          p.vx += (cx - p.x) * 0.035;
+          p.vy += (cy - p.y) * 0.035;
+          p.vx *= 0.88;
+          p.vy *= 0.88;
+          p.a = Math.max(0, p.a - 0.045);
+        } else {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.a = Math.max(0.25, p.a - 0.02);
+        }
+        if (p.a > 0.01) {
+          pctx.globalAlpha = p.a;
+          pctx.fillStyle = "#9fb4ff";
+          pctx.beginPath();
+          pctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          pctx.fill();
+        }
+      }
+      pctx.globalAlpha = 1;
+      if (frame < 34) pRaf = requestAnimationFrame(tick);
+      else { pctx.clearRect(0, 0, rect.width, rect.height); pRaf = 0; switching = false; }
+    };
+    pRaf = requestAnimationFrame(tick);
+  };
 
   const setMode = (next: "chat" | "search"): void => {
-    mode = next;
-    buttons.forEach((b) => b.classList.toggle("is-active", b.dataset.mode === next));
-    card.classList.toggle("is-search", next === "search");
-    document.body.classList.toggle("is-home-search-mode", next === "search");
-    if (shortcuts) shortcuts.hidden = next !== "search";
-    window.dispatchEvent(new CustomEvent("mori:home-mode-change", { detail: { mode: next } }));
-    if (next === "search") {
-      input.placeholder = "输入网址或搜索词，回车打开";
-      input.focus();
-    } else {
-      input.placeholder = "";
-    }
+    if (next === mode || switching) return;
+    switching = true;
+    card.classList.add("is-switching");
+    playParticles(() => {
+      mode = next;
+      buttons.forEach((b) => b.classList.toggle("is-active", b.dataset.mode === next));
+      card.classList.toggle("is-search", next === "search");
+      document.body.classList.toggle("is-home-search-mode", next === "search");
+      if (shortcuts) shortcuts.hidden = next !== "search";
+      window.dispatchEvent(new CustomEvent("mori:home-mode-change", { detail: { mode: next } }));
+      if (next === "search") {
+        input.placeholder = "输入网址或搜索词，回车打开";
+        input.focus();
+      } else {
+        input.placeholder = "";
+      }
+      card.classList.remove("is-switching");
+    });
   };
   buttons.forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode === "search" ? "search" : "chat")));
 

@@ -300,21 +300,23 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>
             </button>
 
-            <div class="mori-tools-right">              <button type="button" id="mori-send" class="mori-send" aria-label="发送" title="发送（Enter）" disabled>
-                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
-              </button>
-            </div>
-</div>
-<div class="mori-search-shortcuts" hidden>
-  <button type="button" class="mori-search-shortcut" data-url="https://www.doubao.com/chat/">
+          <div class="mori-search-extra" hidden>
+  <button type="button" class="mori-tool mori-search-shortcut" data-url="https://www.doubao.com/chat/">
     <img src="/icons/doubao-icon.png" alt="" draggable="false" />
     <span>豆包</span>
   </button>
-  <button type="button" class="mori-search-shortcut is-custom" data-custom="1">
+  <button type="button" class="mori-tool mori-search-shortcut is-custom" data-custom="1">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></svg>
     <span>自定义网址</span>
   </button>
 </div>
+
+  <div class="mori-tools-right">              <button type="button" id="mori-send" class="mori-send" aria-label="发送" title="发送（Enter）" disabled>
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
+              </button>
+            </div>
+</div>
+
 </section>
 
         <!-- 二级标签行 -->
