@@ -68,6 +68,8 @@ let tabs: Tab[] = [];
 let activeId = 0;
 let seq = 0;
 let resizeObserver: ResizeObserver | null = null;
+/** 推开/收起动画期间为 true：此时不显示原生网页层，等动画到位再显示 */
+let sliding = false;
 
 /** 计算网页层应占用的逻辑像素区域（相对窗口客户区） */
 function viewBounds(): { x: number; y: number; width: number; height: number } {
@@ -85,7 +87,7 @@ function viewBounds(): { x: number; y: number; width: number; height: number } {
 /** 让原生网页层的显隐与当前活动标签、浏览器开关状态保持同步 */
 async function syncNativeViews(): Promise<void> {
   try {
-    if (!isWebBrowserOpen()) {
+    if (!isWebBrowserOpen() || sliding) {
       await invoke("wb_hide_all");
       return;
     }
@@ -104,7 +106,7 @@ async function syncNativeViews(): Promise<void> {
 async function syncActiveBounds(): Promise<void> {
   try {
     const t = active();
-    if (!t || !t.created || !isWebBrowserOpen()) return;
+    if (!t || !t.created || !isWebBrowserOpen() || sliding) return;
     const b = viewBounds();
     await invoke("wb_set_bounds", { label: t.label, ...b });
   } catch {
@@ -312,6 +314,7 @@ export function showWebBrowser(): void {
   window.dispatchEvent(new Event("mori:close-projects"));
 
   // 推屏动画期间先隐藏原生网页层，动画到位后再显示，避免原生层跟着移动/盖住动画
+  sliding = true;
   void invoke("wb_hide_all").catch(() => {});
   el.getAnimations().forEach((a) => a.cancel());
   el.hidden = false;
@@ -325,9 +328,13 @@ export function showWebBrowser(): void {
     ],
     { duration: SLIDE_MS, easing: SLIDE_EASE },
   );
-  anim.finished
-    .then(() => { if (isWebBrowserOpen()) void syncNativeViews(); })
-    .catch(() => {});
+  const reveal = (): void => {
+    if (anim.playState === "finished") {
+      sliding = false;
+      if (isWebBrowserOpen()) void syncNativeViews();
+    }
+  };
+  anim.finished.then(reveal).catch(reveal);
 }
 
 /** 打开内嵌浏览器并导航到指定网址（供主页搜索模式调用） */
@@ -340,6 +347,7 @@ export function navigateWebBrowser(url: string): void {
 
 export function hideWebBrowser(): void {
   // 原生网页层必须立即隐藏，不等 DOM 面板动画
+  sliding = true;
   void invoke("wb_hide_all").catch(() => {});
   const el = root;
   if (!el || el.hidden) return;
@@ -354,6 +362,7 @@ export function hideWebBrowser(): void {
   const done = (): void => {
     el.hidden = true;
     anim.cancel();
+    sliding = false;
   };
   anim.finished.then(done).catch(done);
 }

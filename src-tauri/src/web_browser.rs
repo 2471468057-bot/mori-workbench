@@ -35,6 +35,7 @@ fn logical_rect(x: f64, y: f64, width: f64, height: f64) -> Rect {
 
 /// 文档创建时注入到网页（含子帧）的样式与自适应脚本。
 const WB_INIT_SCRIPT: &str = r#"(function(){
+  try { if (window.top !== window) return; } catch (e) { return; }
   var CSS = [
     '*::-webkit-scrollbar { width: 6px !important; height: 6px !important; }',
     '*::-webkit-scrollbar-track { background: transparent !important; }',
